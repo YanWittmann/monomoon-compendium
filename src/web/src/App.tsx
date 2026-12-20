@@ -1,7 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import HomePage from "./pages/home/HomePage.tsx";
-import MapPage from "./pages/map/MapPage.tsx";
+import MapV1Page from "./pages/map-v1/MapV1Page.tsx";
 
 export default function App() {
     return (
@@ -10,7 +10,7 @@ export default function App() {
                 <Routes>
                     <Route path="/" element={<Layout/>}>
                         <Route index element={<HomePage/>}/>
-                        <Route path="map" element={<MapPage/>}/>
+                        <Route path="map-v1" element={<MapV1Page/>}/>
 
                         <Route path="*" element={<h2>404 - Page Not Found</h2>}/>
                     </Route>

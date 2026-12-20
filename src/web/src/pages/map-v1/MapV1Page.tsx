@@ -46,7 +46,7 @@ function resolveActiveLayers(toggles: Set<ToggleId>): Set<string> {
     return layers;
 }
 
-export default function MapPage() {
+export default function MapV1Page() {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
     const activeGridLayersRef = useRef<Map<string, ScreenGridLayer>>(new Map());
