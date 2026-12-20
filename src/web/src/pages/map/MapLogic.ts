@@ -1,3 +1,5 @@
+export type MapMode = "fresh" | "completed";
+
 export interface MapLayer {
     id: string;
     name: string;
@@ -31,6 +33,7 @@ export interface MapLayerToggle {
 }
 
 export type MapLayerToggleKey =
+    | "MODE_COMPLETED"
     | "BLOCKS"
     | "STONES"
     | "BLUE"
@@ -39,6 +42,7 @@ export type MapLayerToggleKey =
     | "DARKNESS";
 
 export const MAP_TOGGLES: { [K in MapLayerToggleKey]: MapLayerToggle; } = {
+    MODE_COMPLETED: { name: "Completed" },
     BLOCKS: { name: "Blocks" },
     STONES: { name: "Repel Stones" },
     BLUE: { name: "Blue" },
@@ -63,4 +67,9 @@ export function determineActiveLayers(toggles: MapLayerToggleKey[]): MapLayerKey
     }
 
     return Array.from(layers);
+}
+
+export function determineMapMode(toggles: MapLayerToggleKey[]): MapMode {
+    if (toggles.includes("MODE_COMPLETED")) return "completed";
+    return "fresh";
 }

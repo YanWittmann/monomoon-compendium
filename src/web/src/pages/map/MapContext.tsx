@@ -23,7 +23,7 @@ export function MapContextProvider({ children }: { children: ReactNode }) {
         toggles,
         toggleToggle: toggle => {
             setToggles(toggles => toggles.includes(toggle) ? toggles.filter(l => l !== toggle) : [...toggles, toggle]);
-        },
+        }
     };
 
     return <MapContext.Provider value={value}>{children}</MapContext.Provider>;
