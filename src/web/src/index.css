@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+.jersey-10-regular {
+    font-family: "Jersey 10", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size-adjust: 1;
+    line-height: 1.8;
+}
+
+
+.pixelify-sans-400 {
+    font-family: "Pixelify Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 400;
+    font-style: normal;
+    font-size-adjust: 0.7;
+}
+
 .leaflet-container.pixelated .leaflet-tile {
     image-rendering: pixelated;
 }
