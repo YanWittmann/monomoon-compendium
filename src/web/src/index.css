@@ -1,1 +1,13 @@
 @import "tailwindcss";
+
+.leaflet-container.pixelated .leaflet-tile {
+    image-rendering: pixelated;
+}
+
+div.leaflet-container {
+    background: #171717;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+    transition: transform 1ms linear !important;
+}

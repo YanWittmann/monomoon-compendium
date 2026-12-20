@@ -1,3 +1,5 @@
 .idea
 monomoon-map.iml
 src/web/monomoon-compendium
+
+src/web/public/maps
