@@ -7,10 +7,11 @@ export default function Layout() {
                 <nav className="flex gap-4">
                     <Link to="/">Home</Link>
                     <Link to="/map-v1">Map V1</Link>
+                    <Link to="/map">Map</Link>
                 </nav>
             </header>
 
-            <main className="flex-1 p-4">
+            <main className="flex-1 flex flex-col">
                 <Outlet/>
             </main>
 
