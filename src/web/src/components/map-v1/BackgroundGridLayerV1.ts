@@ -1,17 +1,17 @@
 import L from 'leaflet';
 
-interface BackgroundGridOptions extends L.GridLayerOptions {
+interface BackgroundGridOptionsV1 extends L.GridLayerOptions {
     imageUrl: string;
     tileWidth: number;
     tileHeight: number;
     maxNativeZoom: number;
 }
 
-export class BackgroundGridLayer extends L.GridLayer {
-    private opts: BackgroundGridOptions;
+export class BackgroundGridLayerV1 extends L.GridLayer {
+    private opts: BackgroundGridOptionsV1;
     private imagePromise: Promise<HTMLImageElement>;
 
-    constructor(options: BackgroundGridOptions) {
+    constructor(options: BackgroundGridOptionsV1) {
         super(options);
         this.opts = options;
 

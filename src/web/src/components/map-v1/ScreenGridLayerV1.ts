@@ -1,6 +1,6 @@
 import L from 'leaflet';
 
-export interface MapManifest {
+export interface MapManifestV1 {
     tileWidth: number;
     tileHeight: number;
     maxNativeZoom: number;
@@ -10,16 +10,16 @@ export interface MapManifest {
     variants: Record<string, Record<string, Record<string, string[]>>>;
 }
 
-interface ScreenGridOptions extends L.GridLayerOptions {
+interface ScreenGridOptionsV1 extends L.GridLayerOptions {
     baseUrl: string;
     tileKeysByZoom: Record<string, Set<string>>;
     fallbackDir?: string; // Only passed for the 'base' layer
 }
 
-export class ScreenGridLayer extends L.GridLayer {
-    private opts: ScreenGridOptions;
+export class ScreenGridLayerV1 extends L.GridLayer {
+    private opts: ScreenGridOptionsV1;
 
-    constructor(options: ScreenGridOptions) {
+    constructor(options: ScreenGridOptionsV1) {
         super(options);
         this.opts = options;
     }

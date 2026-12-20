@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { ScreenGridLayer } from "../../components/map/ScreenGridLayer.ts";
-import type { MapManifest } from "../../components/map/ScreenGridLayer.ts";
-import { BackgroundGridLayer } from "../../components/map/BackgroundGridLayer.ts";
+import type { MapManifestV1 } from "../../components/map-v1/ScreenGridLayerV1.ts";
+import { ScreenGridLayerV1 } from "../../components/map-v1/ScreenGridLayerV1.ts";
+import { BackgroundGridLayerV1 } from "../../components/map-v1/BackgroundGridLayerV1.ts";
 
 const LAYER_ORDER = [
     'base',
@@ -20,26 +20,26 @@ const LAYER_ORDER = [
 type ToggleId = 'blocks' | 'stones' | 'blue' | 'crimson' | 'creatures' | 'darkness_off';
 
 const UI_TOGGLES: { id: ToggleId; label: string; defaultOn: boolean }[] = [
-    { id: 'blocks',       label: 'Blocks',       defaultOn: true },
-    { id: 'stones',       label: 'Stones',       defaultOn: true },
-    { id: 'blue',         label: 'Blue',         defaultOn: true },
-    { id: 'crimson',      label: 'Crimson',      defaultOn: true },
-    { id: 'creatures',    label: 'Creatures',    defaultOn: true },
-    { id: 'darkness_off', label: 'No Darkness',  defaultOn: true },
+    { id: 'blocks', label: 'Blocks', defaultOn: true },
+    { id: 'stones', label: 'Stones', defaultOn: true },
+    { id: 'blue', label: 'Blue', defaultOn: true },
+    { id: 'crimson', label: 'Crimson', defaultOn: true },
+    { id: 'creatures', label: 'Creatures', defaultOn: true },
+    { id: 'darkness_off', label: 'No Darkness', defaultOn: true },
 ];
 
 function resolveActiveLayers(toggles: Set<ToggleId>): Set<string> {
     const layers = new Set<string>(['base']);
 
-    if (!toggles.has('blocks'))      layers.add('blocks_off'); // inverted!
-    if (toggles.has('stones'))       layers.add('stones_on');
-    if (toggles.has('blue'))         layers.add('blue');
-    if (toggles.has('crimson'))      layers.add('crimson');
+    if (!toggles.has('blocks')) layers.add('blocks_off'); // inverted!
+    if (toggles.has('stones')) layers.add('stones_on');
+    if (toggles.has('blue')) layers.add('blue');
+    if (toggles.has('crimson')) layers.add('crimson');
     if (toggles.has('darkness_off')) layers.add('darkness_off');
 
     if (toggles.has('creatures')) {
-        if (toggles.has('crimson'))    layers.add('creatures_crimson');
-        if (toggles.has('blue'))  layers.add('creatures_blue');
+        if (toggles.has('crimson')) layers.add('creatures_crimson');
+        if (toggles.has('blue')) layers.add('creatures_blue');
         layers.add('creatures');
     }
 
@@ -49,9 +49,9 @@ function resolveActiveLayers(toggles: Set<ToggleId>): Set<string> {
 export default function MapV1Page() {
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
-    const activeGridLayersRef = useRef<Map<string, ScreenGridLayer>>(new Map());
+    const activeGridLayersRef = useRef<Map<string, ScreenGridLayerV1>>(new Map());
 
-    const [manifest, setManifest] = useState<MapManifest | null>(null);
+    const [manifest, setManifest] = useState<MapManifestV1 | null>(null);
     const [variant, setVariant] = useState<'fresh' | 'completed'>('fresh');
     const [enabledToggles, setEnabledToggles] = useState<Set<ToggleId>>(
         () => new Set(UI_TOGGLES.filter((t) => t.defaultOn).map((t) => t.id))
@@ -62,10 +62,12 @@ export default function MapV1Page() {
         let ignore = false;
         fetch(`${import.meta.env.BASE_URL}maps/manifest.json`)
             .then((res) => res.json())
-            .then((data: MapManifest) => {
+            .then((data: MapManifestV1) => {
                 if (!ignore) setManifest(data);
             });
-        return () => { ignore = true; };
+        return () => {
+            ignore = true;
+        };
     }, []);
 
     // 2. Initialize Leaflet map once manifest is ready
@@ -81,7 +83,7 @@ export default function MapV1Page() {
         });
         mapRef.current = map;
 
-        new BackgroundGridLayer({
+        new BackgroundGridLayerV1({
             imageUrl: `${import.meta.env.BASE_URL}maps/bg.webp`,
             tileWidth: manifest.tileWidth,
             tileHeight: manifest.tileHeight,
@@ -151,7 +153,7 @@ export default function MapV1Page() {
                 tileKeysByZoom[z] = new Set(keys);
             }
 
-            const gridLayer = new ScreenGridLayer({
+            const gridLayer = new ScreenGridLayerV1({
                 tileSize: L.point(manifest.tileWidth, manifest.tileHeight),
                 minNativeZoom: 0,
                 maxNativeZoom: manifest.maxNativeZoom,
@@ -212,7 +214,7 @@ export default function MapV1Page() {
             </div>
 
             {/* Leaflet canvas */}
-            <div ref={containerRef} className="h-[75vh] w-full rounded border bg-neutral-900" />
+            <div ref={containerRef} className="h-[75vh] w-full rounded border bg-neutral-900"/>
         </div>
     );
 }
