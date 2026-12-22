@@ -182,14 +182,14 @@ class ActualContentLayer extends L.GridLayer {
                     ctx.drawImage(img, 0, 0, size.x, size.y);
                     done(undefined, tile);
                 };
-                img.onerror = () => done(new Error(`Failed to load ${imgUrl}`));
+                img.onerror = () => done(new Error(`Failed to load ${imgUrl}`), tile);
                 img.src = imgUrl;
 
                 return tile;
             }
         }
 
-        done(undefined);
+        queueMicrotask(() => done(undefined, tile));
         return tile;
     }
 }
@@ -220,7 +220,7 @@ class EmptyLayer extends L.GridLayer {
 
         const ctx = tile.getContext('2d');
         if (!ctx) {
-            done(undefined, tile);
+            queueMicrotask(() => done(undefined, tile));
             return tile;
         }
 
