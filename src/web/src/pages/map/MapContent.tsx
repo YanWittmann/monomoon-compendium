@@ -59,10 +59,12 @@ export default function MapContent() {
 
         const map = L.map(containerRef.current, {
             crs: L.CRS.Simple,
-            minZoom: 0,
+            minZoom: 1,
             maxZoom: mapManifest.maxNativeZoom + 2,
             fadeAnimation: false,
-            zoomSnap: 1,
+            zoomSnap: 0.5,
+            zoomDelta: 0.5,
+            wheelPxPerZoomLevel: 120
         });
         mapRef.current = map;
 
@@ -82,7 +84,7 @@ export default function MapContent() {
         const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
 
         new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
-        new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
+        // new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
 
         const scale = 2 ** mapManifest.maxNativeZoom;
         const { minX, maxX, minY, maxY } = mapManifest.bounds;
@@ -119,7 +121,11 @@ export default function MapContent() {
         for (let layer of activeLayers) {
             if (alreadyPresentLayers.includes(layer)) continue;
             const index = Object.keys(MAP_LAYERS).indexOf(layer);
-            new ActualContentLayer({ ...generalLayerOptions, pane: "grid", zIndex: index }, mapManifest, mapMode, layer).addTo(map);
+            new ActualContentLayer({
+                ...generalLayerOptions,
+                pane: "grid",
+                zIndex: index
+            }, mapManifest, mapMode, layer).addTo(map);
         }
     }, [mapRef, mapManifest, mapMode, activeLayers]);
 
@@ -200,13 +206,22 @@ class EmptyLayer extends L.GridLayer {
             const bgUrl = `${import.meta.env.BASE_URL}maps-v1/bg.webp`;
             const img = new Image();
             img.onload = () => {
-                const repeat = Math.pow(2, this.mapManifest.maxNativeZoom - coords.z);
-                const subTileW = size.x / repeat;
-                const subTileH = size.y / repeat;
+                ctx.fillStyle = "black";
+                ctx.fillRect(0, 0, size.x, size.y);
 
-                for (let x = 0; x < repeat; x++) {
-                    for (let y = 0; y < repeat; y++) {
-                        ctx.drawImage(img, x * subTileW, y * subTileH, subTileW, subTileH);
+                if (coords.z > 0) {
+                    const repeat = Math.pow(2, this.mapManifest.maxNativeZoom - coords.z);
+                    const subTileW = size.x / repeat;
+                    const subTileH = size.y / repeat;
+
+                    if (coords.z <= 3) {
+                        ctx.globalAlpha = 0.5;
+                    }
+
+                    for (let x = 0; x < repeat; x++) {
+                        for (let y = 0; y < repeat; y++) {
+                            ctx.drawImage(img, x * subTileW, y * subTileH, subTileW, subTileH);
+                        }
                     }
                 }
 
