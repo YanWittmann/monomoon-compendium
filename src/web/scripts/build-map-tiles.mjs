@@ -69,8 +69,6 @@ for (const [mapMode, layerData] of Object.entries(inputFiles)) {
     }
 }
 
-let test = 10;
-
 async function buildLayer(mapMode, layer, files, outputDir) {
     const zoomLevelTilesToImages = {};
 
@@ -122,13 +120,9 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                 }))
 
                 const fileOut = path.join(zoomLevelOutputDir, x + "_" + y + ".webp");
-                (((knownSubTiles[z] ??= {})[x] ??= {})[y] ??= []).push(fileOut);
+                ((knownSubTiles[z] ??= {})[x] ??= {})[y] = fileOut;
                 await merged.webp({lossless: true}).toFile(fileOut);
-
-                if (--test <= 0) process.exit(0);
-                break;
             }
-            break;
         }
     }
 }

@@ -85,7 +85,7 @@ export default function MapContent() {
         const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
 
         new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
-        // new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
+        new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
 
         const scale = 2 ** mapManifest.maxNativeZoom;
         const { minX, maxX, minY, maxY } = mapManifest.bounds;
@@ -176,7 +176,7 @@ class ActualContentLayer extends L.GridLayer {
         if (this.mapManifest.variants[this.mapMode]?.[this.layerDef.id]?.[coords.z]?.includes(`${coords.x},${coords.y}`)) {
             const ctx = tile.getContext('2d');
             if (ctx) {
-                const imgUrl = `${import.meta.env.BASE_URL}maps-v1/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;
+                const imgUrl = `${import.meta.env.BASE_URL}maps/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;
                 const img = new Image();
                 img.onload = () => {
                     ctx.drawImage(img, 0, 0, size.x, size.y);
