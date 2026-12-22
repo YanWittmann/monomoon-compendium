@@ -15,8 +15,6 @@ export interface MapManifest {
     tileHeight: number;
     maxNativeZoom: number;
     bounds: { minX: number; maxX: number; minY: number; maxY: number };
-    layers: string[];
-    hasFallback: boolean;
     variants: Record<string, Record<string, Record<string, string[]>>>;
 }
 
@@ -44,7 +42,7 @@ export default function MapContent() {
 
     useEffect(() => {
         let ignore = false;
-        fetch(`${import.meta.env.BASE_URL}maps-v1/manifest.json`)
+        fetch(`${import.meta.env.BASE_URL}maps/manifest.json`)
             .then((res) => res.json())
             .then((data: MapManifest) => {
                 if (!ignore) setMapManifest(data);

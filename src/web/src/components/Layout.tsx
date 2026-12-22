@@ -6,7 +6,6 @@ export default function Layout() {
             <header className="p-4 border-b border-[#ccc]">
                 <nav className="flex gap-4">
                     <Link to="/">Home</Link>
-                    <Link to="/map-v1">Map V1</Link>
                     <Link to="/map">Map</Link>
                 </nav>
             </header>

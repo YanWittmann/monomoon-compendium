@@ -3,17 +3,25 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 class InputFile {
-    /** @type {Buffer<ArrayBuffer>} */
-    image;
-
-    constructor(path, mapMode, layer, x, y) {
+    constructor(path, x, y) {
         this.path = path;
-        this.mapMode = mapMode;
-        this.layer = layer;
         this.x = x;
         this.y = y;
     }
 }
+
+/**
+ * @typedef {Object} TileConfig
+ * @property {number} tileWidth
+ * @property {number} tileHeight
+ * @property {number} maxNativeZoom
+ * @property {Object} bounds
+ * @property {number} bounds.minX
+ * @property {number} bounds.maxX
+ * @property {number} bounds.minY
+ * @property {number} bounds.maxY
+ * @property {Object.<string, Object.<string, Object.<string, string[]>>>} variants
+ */
 
 const inputBaseDir = "../../data/map/layers";
 const outputBaseDir = "public/maps";
@@ -51,7 +59,7 @@ for (let mapMode of mapModes) {
             if (y < minY) minY = y;
             if (y > maxY) maxY = y;
 
-            inputFiles[mapMode][layer].push(new InputFile(path.join(layerInputDir, imageFile), mapMode, layer, x, y));
+            inputFiles[mapMode][layer].push(new InputFile(path.join(layerInputDir, imageFile), x, y));
         }
     }
 }
@@ -65,11 +73,23 @@ const maxNativeZoom = Math.ceil(Math.log2(squareFitSize));
 console.log(maxNativeZoom);
 
 
+/** @type {TileConfig} */
+const mapManifest = {
+    tileWidth: 640,
+    tileHeight: 352,
+    maxNativeZoom,
+    bounds: {minX, maxX, minY, maxY},
+    variants: {},
+}
+
+
 const jobs = Object.entries(inputFiles).flatMap(([mapMode, layerData]) =>
     Object.entries(layerData).map(([layer, files]) => [mapMode, layer, files]));
 
 await runLimited(jobs, 12, ([mapMode, layer, files]) =>
     buildLayer(mapMode, layer, files, path.join(outputBaseDir, mapMode, layer)));
+
+fs.writeFileSync(path.join(outputBaseDir, 'manifest.json'), JSON.stringify(mapManifest));
 
 await sharp(path.join(inputBaseDir, 'completed/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
 
@@ -110,14 +130,14 @@ async function buildLayer(mapMode, layer, files, outputDir) {
 
                 // approach 1
                 /*for (let file of files) {
-                    file.image = await sharp(file.path).resize({width: 640 / roomsPerTile}).toBuffer();
+                    file.image = await sharp(file.path).resize({width: mapManifest.tileWidth / roomsPerTile}).toBuffer();
                 }
 
                 merged.composite(files.map(file => {
                     return {
                         input: file.image,
-                        left: Math.floor((file.x - x * roomsPerTile) * (640 / roomsPerTile)),
-                        top: Math.floor((file.y - y * roomsPerTile) * (352 / roomsPerTile)),
+                        left: Math.floor((file.x - x * roomsPerTile) * (mapManifest.tileWidth / roomsPerTile)),
+                        top: Math.floor((file.y - y * roomsPerTile) * (mapManifest.tileHeight / roomsPerTile)),
                     };
                 }))*/
 
@@ -130,7 +150,7 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                 } else {
                     outputImage = sharp({
                         create: {
-                            width: 640, height: 352, // 640 * roomsPerTile, height: 352 * roomsPerTile
+                            width: mapManifest.tileWidth, height: mapManifest.tileHeight, // mapManifest.tileWidth * roomsPerTile, height: mapManifest.tileHeight * roomsPerTile
                             channels: 4,
                             background: {r: 0, g: 0, b: 0, alpha: 0}
                         }
@@ -157,7 +177,7 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                         composites[i] = {
                             index: i,
                             image: await sharp(composites[i])
-                                .resize({width: 640 / 2, kernel})
+                                .resize({width: mapManifest.tileWidth / 2, kernel})
                                 .toBuffer()
                         };
                     }
@@ -165,11 +185,13 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                     outputImage.composite(composites.filter(x => !!x).map(composite => {
                         return {
                             input: composite.image,
-                            left: (composite.index % 2) * 640 / 2,
-                            top: Math.floor(composite.index / 2) * 352 / 2,
+                            left: (composite.index % 2) * mapManifest.tileWidth / 2,
+                            top: Math.floor(composite.index / 2) * mapManifest.tileHeight / 2,
                         };
                     }))
                 }
+
+                (((mapManifest.variants[mapMode] ??= {})[layer] ??= {})[z] ??= []).push(x + "," + y);
 
                 const fileOut = path.join(zoomLevelOutputDir, x + "_" + y + ".webp");
                 ((knownSubTiles[z] ??= {})[x] ??= {})[y] = fileOut;

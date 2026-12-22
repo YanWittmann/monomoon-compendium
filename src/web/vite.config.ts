@@ -29,7 +29,6 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 main: resolve(import.meta.dirname, 'index.html'),
-                "map-v1": resolve(import.meta.dirname, 'map-v1/index.html'),
                 map: resolve(import.meta.dirname, 'map/index.html'),
             },
         },
