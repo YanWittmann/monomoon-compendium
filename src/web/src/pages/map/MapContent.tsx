@@ -1,5 +1,12 @@
 import { useMapContext } from "./MapContext.tsx";
-import { determineActiveLayers, determineMapMode } from "./MapLogic.ts";
+import {
+    determineActiveLayers,
+    determineMapMode,
+    MAP_LAYERS,
+    type MapLayer,
+    type MapLayerKey,
+    type MapMode
+} from "./MapLogic.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L, { type DoneCallback, type GridLayerOptions, Point } from "leaflet";
 
@@ -11,6 +18,15 @@ export interface MapManifest {
     layers: string[];
     hasFallback: boolean;
     variants: Record<string, Record<string, Record<string, string[]>>>;
+}
+
+function constructDefaultGeneralLayerOptions(mapManifest: MapManifest) {
+    const generalLayerOptions: GridLayerOptions = {
+        tileSize: new Point(mapManifest.tileWidth, mapManifest.tileHeight),
+        maxNativeZoom: mapManifest.maxNativeZoom,
+        keepBuffer: 3,
+    };
+    return generalLayerOptions;
 }
 
 export default function MapContent() {
@@ -25,7 +41,6 @@ export default function MapContent() {
             mapMode: determineMapMode(mapContext.toggles)
         }
     }, [mapContext.toggles]);
-    console.log(activeLayers, mapMode);
 
     useEffect(() => {
         let ignore = false;
@@ -51,13 +66,23 @@ export default function MapContent() {
         });
         mapRef.current = map;
 
-        const generalLayerOptions: GridLayerOptions = {
-            tileSize: new Point(mapManifest.tileWidth, mapManifest.tileHeight),
-            maxNativeZoom: mapManifest.maxNativeZoom,
-        };
+        map.createPane('emptyBackground');
+        map.getPane('emptyBackground')!.style.zIndex = '150';
 
-        new EmptyLayer(generalLayerOptions, mapManifest).addTo(map);
-        new CoordinateGridLayer(generalLayerOptions).addTo(map);
+        map.createPane('grid');
+        map.getPane('grid')!.style.zIndex = '200';
+
+        map.createPane('overlay');
+        map.getPane('overlay')!.style.zIndex = '630';
+
+        map.createPane('debugOverlay');
+        map.getPane('debugOverlay')!.style.zIndex = '640';
+        map.getPane('debugOverlay')!.style.pointerEvents = 'none';
+
+        const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
+
+        new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
+        new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
 
         const scale = 2 ** mapManifest.maxNativeZoom;
         const { minX, maxX, minY, maxY } = mapManifest.bounds;
@@ -73,6 +98,31 @@ export default function MapContent() {
         };
     }, [mapManifest]);
 
+    useEffect(() => {
+        if (!mapManifest || !mapRef.current) return;
+        const map = mapRef.current;
+
+        const alreadyPresentLayers: MapLayerKey[] = [];
+
+        map.eachLayer(layer => {
+            if (layer instanceof ActualContentLayer) {
+                if (layer.mapMode !== mapMode || !activeLayers.includes(layer.layerKey)) {
+                    map.removeLayer(layer);
+                } else {
+                    alreadyPresentLayers.push(layer.layerKey);
+                }
+            }
+        });
+
+        const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
+
+        for (let layer of activeLayers) {
+            if (alreadyPresentLayers.includes(layer)) continue;
+            const index = Object.keys(MAP_LAYERS).indexOf(layer);
+            new ActualContentLayer({ ...generalLayerOptions, pane: "grid", zIndex: index }, mapManifest, mapMode, layer).addTo(map);
+        }
+    }, [mapRef, mapManifest, mapMode, activeLayers]);
+
     /*return <div>
         {activeLayers.map(layer => MAP_LAYERS[layer].name).join(", ")}<br/>
         {mapMode}
@@ -82,6 +132,51 @@ export default function MapContent() {
 }
 
 // https://leafletjs.com/reference.html#gridlayer
+class ActualContentLayer extends L.GridLayer {
+    mapManifest: MapManifest;
+    mapMode: MapMode;
+    layerKey: MapLayerKey;
+    layerDef: MapLayer;
+
+    constructor(options: L.GridLayerOptions, mapManifest: MapManifest, mapMode: MapMode, layer: MapLayerKey) {
+        super(options);
+        this.mapManifest = mapManifest;
+        this.mapMode = mapMode;
+        this.layerKey = layer;
+        this.layerDef = MAP_LAYERS[layer];
+    }
+
+    _getTiledPixelBounds(center: L.LatLng): L.Bounds {
+        const bounds = super._getTiledPixelBounds(center);
+        const pad = this.getTileSize(); // one extra tile on each side
+        return new L.Bounds(bounds.min!.subtract(pad), bounds.max!.add(pad));
+    }
+
+    createTile(coords: L.Coords, done: DoneCallback) {
+        const tile = L.DomUtil.create('canvas', 'leaflet-tile');
+
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+
+        if (this.mapManifest.variants[this.mapMode]?.[this.layerDef.id]?.[coords.z]?.includes(`${coords.x},${coords.y}`)) {
+            const ctx = tile.getContext('2d');
+            if (ctx) {
+                const imgUrl = `${import.meta.env.BASE_URL}maps-v1/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, size.x, size.y);
+                    done(undefined, tile);
+                };
+                img.onerror = () => done(new Error(`Failed to load ${imgUrl}`));
+                img.src = imgUrl;
+            }
+        }
+
+        return tile;
+    }
+}
+
 class EmptyLayer extends L.GridLayer {
     mapManifest: MapManifest;
 

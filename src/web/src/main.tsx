@@ -9,3 +9,9 @@ createRoot(document.getElementById('root')!).render(
         <App/>
     </StrictMode>,
 )
+
+declare module "leaflet" {
+    interface GridLayer {
+        _getTiledPixelBounds(center: L.LatLng): L.Bounds;
+    }
+}
