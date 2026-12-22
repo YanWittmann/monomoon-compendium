@@ -58,7 +58,7 @@ const width = maxX - minX + 1;
 const height = maxY - minY + 1;
 console.log(minX, maxX, minY, maxY, width, height);
 
-let squareFitSize = Math.max(width, height);
+const squareFitSize = Math.max(width, height);
 const maxNativeZoom = Math.ceil(Math.log2(squareFitSize));
 console.log(maxNativeZoom);
 
@@ -68,6 +68,8 @@ for (const [mapMode, layerData] of Object.entries(inputFiles)) {
         await buildLayer(mapMode, layer, files, path.join(outputBaseDir, mapMode, layer));
     }
 }
+
+fs.copyFileSync(path.join(inputBaseDir, 'completed/base', '-1_06.png'), path.join(outputBaseDir, 'bg.webp'));
 
 async function buildLayer(mapMode, layer, files, outputDir) {
     const zoomLevelTilesToImages = {};
@@ -88,26 +90,22 @@ async function buildLayer(mapMode, layer, files, outputDir) {
     const knownSubTiles = {};
 
     for (let [z, c] of Object.entries(zoomLevelTilesToImages).toReversed()) {
-        const zoomLevelOutputDir = path.join(outputDir, z);
+        z = Number(z);
+        const zoomLevelOutputDir = path.join(outputDir, z + "");
         fs.mkdirSync(zoomLevelOutputDir);
 
         for (let [x, d] of Object.entries(c)) {
             for (let [y, f] of Object.entries(d)) {
+                x = Number(x);
+                y = Number(y);
                 /** @type {InputFile[]} */
                 const files = f;
 
                 const roomsPerTile = 2 ** (maxNativeZoom - z);
                 console.log(mapMode, layer, z, x, y, roomsPerTile, ":", files.map(x => x.x + " " + x.y).join(", "));
 
-                const merged = sharp({
-                    create: {
-                        width: 640, height: 352, // 640 * roomsPerTile, height: 352 * roomsPerTile
-                        channels: 4,
-                        background: {r: 0, g: 0, b: 0, alpha: 0}
-                    }
-                });
-
-                for (let file of files) {
+                // approach 1
+                /*for (let file of files) {
                     file.image = await sharp(file.path).resize({width: 640 / roomsPerTile}).toBuffer();
                 }
 
@@ -117,11 +115,55 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                         left: Math.floor((file.x - x * roomsPerTile) * (640 / roomsPerTile)),
                         top: Math.floor((file.y - y * roomsPerTile) * (352 / roomsPerTile)),
                     };
-                }))
+                }))*/
+
+                /** @type {Sharp} */
+                let outputImage;
+
+                if (z === maxNativeZoom) {
+                    if (files.length !== 1) throw Error("Exactly one image was expected on max native zoom level, but got " + files.length);
+                    outputImage = sharp(files[0].path);
+                } else {
+                    outputImage = sharp({
+                        create: {
+                            width: 640, height: 352, // 640 * roomsPerTile, height: 352 * roomsPerTile
+                            channels: 4,
+                            background: {r: 0, g: 0, b: 0, alpha: 0}
+                        }
+                    });
+
+                    const subTileTl = [x * 2, y * 2];
+                    const subTileTr = [subTileTl[0] + 1, subTileTl[1]];
+                    const subTileBl = [subTileTl[0], subTileTl[1] + 1];
+                    const subTileBr = [subTileTl[0] + 1, subTileTl[1] + 1];
+
+                    const composites = [
+                        knownSubTiles[z + 1]?.[subTileTl[0]]?.[subTileTl[1]],
+                        knownSubTiles[z + 1]?.[subTileTr[0]]?.[subTileTr[1]],
+                        knownSubTiles[z + 1]?.[subTileBl[0]]?.[subTileBl[1]],
+                        knownSubTiles[z + 1]?.[subTileBr[0]]?.[subTileBr[1]],
+                    ];
+
+                    for (let i = 0; i < composites.length; i++) {
+                        if (!composites[i]) continue;
+                        composites[i] = {
+                            index: i,
+                            image: await sharp(composites[i]).resize({width: 640 / 2}).toBuffer()
+                        };
+                    }
+
+                    outputImage.composite(composites.filter(x => !!x).map(composite => {
+                        return {
+                            input: composite.image,
+                            left: (composite.index % 2) * 640 / 2,
+                            top: Math.floor(composite.index / 2) * 352 / 2,
+                        };
+                    }))
+                }
 
                 const fileOut = path.join(zoomLevelOutputDir, x + "_" + y + ".webp");
                 ((knownSubTiles[z] ??= {})[x] ??= {})[y] = fileOut;
-                await merged.webp({lossless: true}).toFile(fileOut);
+                await outputImage.webp({lossless: true}).toFile(fileOut);
             }
         }
     }
