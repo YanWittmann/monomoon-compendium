@@ -4,7 +4,7 @@ import sharp from 'sharp';
 
 // --- CONFIG ---
 const INPUT_DIR = '../../data/map/layers';
-const OUTPUT_DIR = 'public/maps';
+const OUTPUT_DIR = 'public/maps-v1';
 const BASE_LAYER = 'base';
 
 const TILE_W = 640;

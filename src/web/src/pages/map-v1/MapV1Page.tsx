@@ -60,7 +60,7 @@ export default function MapV1Page() {
     // 1. Fetch manifest.json once on mount
     useEffect(() => {
         let ignore = false;
-        fetch(`${import.meta.env.BASE_URL}maps/manifest.json`)
+        fetch(`${import.meta.env.BASE_URL}maps-v1/manifest.json`)
             .then((res) => res.json())
             .then((data: MapManifestV1) => {
                 if (!ignore) setManifest(data);
@@ -84,7 +84,7 @@ export default function MapV1Page() {
         mapRef.current = map;
 
         new BackgroundGridLayerV1({
-            imageUrl: `${import.meta.env.BASE_URL}maps/bg.webp`,
+            imageUrl: `${import.meta.env.BASE_URL}maps-v1/bg.webp`,
             tileWidth: manifest.tileWidth,
             tileHeight: manifest.tileHeight,
             tileSize: L.point(manifest.tileWidth, manifest.tileHeight),
@@ -160,11 +160,11 @@ export default function MapV1Page() {
                 minZoom: 0,
                 maxZoom: manifest.maxNativeZoom + 2,
                 zIndex: LAYER_ORDER.indexOf(layerName) + 1,
-                baseUrl: `${import.meta.env.BASE_URL}maps/${variant}/${layerName}`,
+                baseUrl: `${import.meta.env.BASE_URL}maps-v1/${variant}/${layerName}`,
                 tileKeysByZoom,
                 fallbackDir:
                     layerName === 'base' && manifest.hasFallback
-                        ? `${import.meta.env.BASE_URL}maps/fallback`
+                        ? `${import.meta.env.BASE_URL}maps-v1/fallback`
                         : undefined,
             }).addTo(map);
 

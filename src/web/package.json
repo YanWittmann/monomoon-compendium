@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "build:tiles": "node scripts/build-map-tiles.mjs",
+    "build:tiles-v1": "node scripts/build-map-tiles-v1.mjs",
     "lint": "oxlint",
     "preview": "vite preview"
   },
