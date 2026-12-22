@@ -64,7 +64,8 @@ export default function MapContent() {
             fadeAnimation: false,
             zoomSnap: 0.5,
             zoomDelta: 0.5,
-            wheelPxPerZoomLevel: 120
+            wheelPxPerZoomLevel: 120,
+            zoomControl: false,
         });
         mapRef.current = map;
 
@@ -93,6 +94,13 @@ export default function MapContent() {
             [(-minY * mapManifest.tileHeight) / scale, ((maxX + 1) * mapManifest.tileWidth) / scale],
         ];
         map.fitBounds(bounds);
+
+        const PIXELATED_FROM_ZOOM = mapManifest.maxNativeZoom;
+        const updatePixelated = () => {
+            map.getContainer().classList.toggle('pixelated', true);
+        };
+        map.on('zoomend', updatePixelated);
+        updatePixelated();
 
         return () => {
             map.remove();
@@ -134,7 +142,7 @@ export default function MapContent() {
         {mapMode}
     </div>;*/
 
-    return <div ref={containerRef} className="h-full w-full pixelated"/>
+    return <div ref={containerRef} className="h-full w-full"/>
 }
 
 // https://leafletjs.com/reference.html#gridlayer
@@ -176,62 +184,70 @@ class ActualContentLayer extends L.GridLayer {
                 };
                 img.onerror = () => done(new Error(`Failed to load ${imgUrl}`));
                 img.src = imgUrl;
+
+                return tile;
             }
         }
 
+        done(undefined);
         return tile;
     }
 }
 
 class EmptyLayer extends L.GridLayer {
     mapManifest: MapManifest;
+    bgImage: Promise<HTMLImageElement>;
 
     constructor(options: L.GridLayerOptions, mapManifest: MapManifest) {
         super(options);
         this.mapManifest = mapManifest;
+
+        const bgUrl = `${import.meta.env.BASE_URL}maps/bg.webp`;
+        this.bgImage = new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error(`Failed to load ${bgUrl}`));
+            img.src = bgUrl;
+        });
     }
 
     createTile(coords: L.Coords, done: DoneCallback) {
-        // create a <canvas> element for drawing
         const tile = L.DomUtil.create('canvas', 'leaflet-tile');
 
-        // setup tile width and height according to the options
         const size = this.getTileSize();
         tile.width = size.x;
         tile.height = size.y;
 
-        // get a canvas context and draw something on it using coords.x, coords.y and coords.z
         const ctx = tile.getContext('2d');
-        if (ctx) {
-            const bgUrl = `${import.meta.env.BASE_URL}maps-v1/bg.webp`;
-            const img = new Image();
-            img.onload = () => {
+        if (!ctx) {
+            done(undefined, tile);
+            return tile;
+        }
+
+        this.bgImage
+            .then(img => {
                 ctx.fillStyle = "black";
                 ctx.fillRect(0, 0, size.x, size.y);
 
                 if (coords.z > 0) {
-                    const repeat = Math.pow(2, this.mapManifest.maxNativeZoom - coords.z);
-                    const subTileW = size.x / repeat;
-                    const subTileH = size.y / repeat;
+                    const pattern = ctx.createPattern(img, 'repeat');
+                    if (pattern) {
+                        // each tile holds a whole number of image copies, so the pattern lines up across tiles without an offset
+                        const scale = Math.pow(2, coords.z - this.mapManifest.maxNativeZoom);
+                        pattern.setTransform(new DOMMatrix().scale(scale));
 
-                    if (coords.z <= 3) {
-                        ctx.globalAlpha = 0.5;
-                    }
-
-                    for (let x = 0; x < repeat; x++) {
-                        for (let y = 0; y < repeat; y++) {
-                            ctx.drawImage(img, x * subTileW, y * subTileH, subTileW, subTileH);
+                        if (coords.z <= 3) {
+                            ctx.globalAlpha = 0.5;
                         }
+                        ctx.fillStyle = pattern;
+                        ctx.fillRect(0, 0, size.x, size.y);
                     }
                 }
 
                 done(undefined, tile);
-            };
-            img.onerror = () => done(new Error(`Failed to load ${bgUrl}`));
-            img.src = bgUrl;
-        }
+            })
+            .catch(error => done(error, tile));
 
-        // return the tile so it can be rendered on screen
         return tile;
     }
 }

@@ -17,7 +17,7 @@ export const useMapContext = () => {
 };
 
 export function MapContextProvider({ children }: { children: ReactNode }) {
-    const [toggles, setToggles] = useState<MapLayerToggleKey[]>([]);
+    const [toggles, setToggles] = useState<MapLayerToggleKey[]>(["BLOCKS", "CREATURES", "DARKNESS", "STONES"]);
 
     const value: MapContextType = {
         toggles,
