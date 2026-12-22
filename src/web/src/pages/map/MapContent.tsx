@@ -1,7 +1,7 @@
 import { useMapContext } from "./MapContext.tsx";
 import { determineActiveLayers, determineMapMode } from "./MapLogic.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
-import L, { type GridLayerOptions, Point } from "leaflet";
+import L, { type DoneCallback, type GridLayerOptions, Point } from "leaflet";
 
 export interface MapManifest {
     tileWidth: number;
@@ -51,12 +51,13 @@ export default function MapContent() {
         });
         mapRef.current = map;
 
-        const layerOptions: GridLayerOptions = {
+        const generalLayerOptions: GridLayerOptions = {
             tileSize: new Point(mapManifest.tileWidth, mapManifest.tileHeight),
             maxNativeZoom: mapManifest.maxNativeZoom,
         };
-        new CanvasLayer(layerOptions)
-            .addTo(map);
+
+        new EmptyLayer(generalLayerOptions, mapManifest).addTo(map);
+        new CoordinateGridLayer(generalLayerOptions).addTo(map);
 
         const scale = 2 ** mapManifest.maxNativeZoom;
         const { minX, maxX, minY, maxY } = mapManifest.bounds;
@@ -81,8 +82,15 @@ export default function MapContent() {
 }
 
 // https://leafletjs.com/reference.html#gridlayer
-class CanvasLayer extends L.GridLayer {
-    createTile(coords: L.Coords) {
+class EmptyLayer extends L.GridLayer {
+    mapManifest: MapManifest;
+
+    constructor(options: L.GridLayerOptions, mapManifest: MapManifest) {
+        super(options);
+        this.mapManifest = mapManifest;
+    }
+
+    createTile(coords: L.Coords, done: DoneCallback) {
         // create a <canvas> element for drawing
         const tile = L.DomUtil.create('canvas', 'leaflet-tile');
 
@@ -94,6 +102,40 @@ class CanvasLayer extends L.GridLayer {
         // get a canvas context and draw something on it using coords.x, coords.y and coords.z
         const ctx = tile.getContext('2d');
         if (ctx) {
+            const bgUrl = `${import.meta.env.BASE_URL}maps-v1/bg.webp`;
+            const img = new Image();
+            img.onload = () => {
+                const repeat = Math.pow(2, this.mapManifest.maxNativeZoom - coords.z);
+                const subTileW = size.x / repeat;
+                const subTileH = size.y / repeat;
+
+                for (let x = 0; x < repeat; x++) {
+                    for (let y = 0; y < repeat; y++) {
+                        ctx.drawImage(img, x * subTileW, y * subTileH, subTileW, subTileH);
+                    }
+                }
+
+                done(undefined, tile);
+            };
+            img.onerror = () => done(new Error(`Failed to load ${bgUrl}`));
+            img.src = bgUrl;
+        }
+
+        // return the tile so it can be rendered on screen
+        return tile;
+    }
+}
+
+class CoordinateGridLayer extends L.GridLayer {
+    createTile(coords: L.Coords) {
+        const tile = L.DomUtil.create('canvas', 'leaflet-tile');
+
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+
+        const ctx = tile.getContext('2d');
+        if (ctx) {
             ctx.strokeStyle = 'red';
             ctx.strokeRect(0, 0, size.x, size.y);
             ctx.fillStyle = 'white';
@@ -101,7 +143,6 @@ class CanvasLayer extends L.GridLayer {
             ctx.fillText(`${coords.x}, ${coords.y}, ${coords.z}`, 8, 20);
         }
 
-        // return the tile so it can be rendered on screen
         return tile;
     }
 }
