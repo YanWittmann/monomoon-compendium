@@ -41,7 +41,9 @@ for (let mapMode of mapModes) {
         inputFiles[mapMode][layer] ??= [];
 
         for (let imageFile of fs.readdirSync(layerInputDir)) {
-            let [x, y] = imageFile.replace(path.extname(imageFile), "").split("_", 2).map(Number);
+            if (!/^-?\d+_-?\d+\.png$/.test(imageFile)) continue;
+            const basename = imageFile.replace(path.extname(imageFile), "");
+            let [x, y] = basename.split("_", 2).map(Number);
             y = -y;
 
             if (x < minX) minX = x;
@@ -63,13 +65,15 @@ const maxNativeZoom = Math.ceil(Math.log2(squareFitSize));
 console.log(maxNativeZoom);
 
 
-for (const [mapMode, layerData] of Object.entries(inputFiles)) {
-    for (const [layer, files] of Object.entries(layerData)) {
-        await buildLayer(mapMode, layer, files, path.join(outputBaseDir, mapMode, layer));
-    }
-}
+const jobs = Object.entries(inputFiles).flatMap(([mapMode, layerData]) =>
+    Object.entries(layerData).map(([layer, files]) => [mapMode, layer, files]));
 
-fs.copyFileSync(path.join(inputBaseDir, 'completed/base', '-1_06.png'), path.join(outputBaseDir, 'bg.webp'));
+await runLimited(jobs, 12, ([mapMode, layer, files]) =>
+    buildLayer(mapMode, layer, files, path.join(outputBaseDir, mapMode, layer)));
+
+await sharp(path.join(inputBaseDir, 'completed/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
+
+// SECTION: core logic and utilities
 
 async function buildLayer(mapMode, layer, files, outputDir) {
     const zoomLevelTilesToImages = {};
@@ -102,7 +106,7 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                 const files = f;
 
                 const roomsPerTile = 2 ** (maxNativeZoom - z);
-                console.log(mapMode, layer, z, x, y, roomsPerTile, ":", files.map(x => x.x + " " + x.y).join(", "));
+                console.log("creating tile", mapMode, layer, z, x, y, roomsPerTile, ":", files.map(x => x.x + " " + x.y).join(", "));
 
                 // approach 1
                 /*for (let file of files) {
@@ -144,11 +148,17 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                         knownSubTiles[z + 1]?.[subTileBr[0]]?.[subTileBr[1]],
                     ];
 
+                    // z === maxNativeZoom is already nearest by using the source images above.
+                    // the ones on the levels above that look better with smoothing imo.
+                    const kernel = z === maxNativeZoom - 1 ? sharp.kernel.nearest : sharp.kernel.lanczos3;
+
                     for (let i = 0; i < composites.length; i++) {
                         if (!composites[i]) continue;
                         composites[i] = {
                             index: i,
-                            image: await sharp(composites[i]).resize({width: 640 / 2}).toBuffer()
+                            image: await sharp(composites[i])
+                                .resize({width: 640 / 2, kernel})
+                                .toBuffer()
                         };
                     }
 
@@ -167,4 +177,17 @@ async function buildLayer(mapMode, layer, files, outputDir) {
             }
         }
     }
+}
+
+async function runLimited(items, limit, fn) {
+    let next = 0;
+
+    async function worker() {
+        while (next < items.length) {
+            const item = items[next++];
+            await fn(item);
+        }
+    }
+
+    await Promise.all(Array.from({length: limit}, worker));
 }
