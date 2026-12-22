@@ -1,8 +1,7 @@
 import { useMapContext } from "./MapContext.tsx";
 import { determineActiveLayers, determineMapMode } from "./MapLogic.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
-import L from "leaflet";
-import { BackgroundGridLayerV1 } from "../../components/map-v1/BackgroundGridLayerV1.ts";
+import L, { type GridLayerOptions, Point } from "leaflet";
 
 export interface MapManifest {
     tileWidth: number;
@@ -34,7 +33,6 @@ export default function MapContent() {
             .then((res) => res.json())
             .then((data: MapManifest) => {
                 if (!ignore) setMapManifest(data);
-                console.log(data);
             });
         return () => {
             ignore = true;
@@ -53,6 +51,21 @@ export default function MapContent() {
         });
         mapRef.current = map;
 
+        const layerOptions: GridLayerOptions = {
+            tileSize: new Point(mapManifest.tileWidth, mapManifest.tileHeight),
+            maxNativeZoom: mapManifest.maxNativeZoom,
+        };
+        new CanvasLayer(layerOptions)
+            .addTo(map);
+
+        const scale = 2 ** mapManifest.maxNativeZoom;
+        const { minX, maxX, minY, maxY } = mapManifest.bounds;
+        const bounds: L.LatLngBoundsExpression = [
+            [(-(maxY + 1) * mapManifest.tileHeight) / scale, (minX * mapManifest.tileWidth) / scale],
+            [(-minY * mapManifest.tileHeight) / scale, ((maxX + 1) * mapManifest.tileWidth) / scale],
+        ];
+        map.fitBounds(bounds);
+
         return () => {
             map.remove();
             containerRef.current = null;
@@ -64,5 +77,31 @@ export default function MapContent() {
         {mapMode}
     </div>;*/
 
-    return <div ref={containerRef} className="h-full w-full"/>
+    return <div ref={containerRef} className="h-full w-full pixelated"/>
+}
+
+// https://leafletjs.com/reference.html#gridlayer
+class CanvasLayer extends L.GridLayer {
+    createTile(coords: L.Coords) {
+        // create a <canvas> element for drawing
+        const tile = L.DomUtil.create('canvas', 'leaflet-tile');
+
+        // setup tile width and height according to the options
+        const size = this.getTileSize();
+        tile.width = size.x;
+        tile.height = size.y;
+
+        // get a canvas context and draw something on it using coords.x, coords.y and coords.z
+        const ctx = tile.getContext('2d');
+        if (ctx) {
+            ctx.strokeStyle = 'red';
+            ctx.strokeRect(0, 0, size.x, size.y);
+            ctx.fillStyle = 'white';
+            ctx.font = '16px sans-serif';
+            ctx.fillText(`${coords.x}, ${coords.y}, ${coords.z}`, 8, 20);
+        }
+
+        // return the tile so it can be rendered on screen
+        return tile;
+    }
 }
