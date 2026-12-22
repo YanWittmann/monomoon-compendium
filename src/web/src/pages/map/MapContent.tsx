@@ -97,7 +97,7 @@ export default function MapContent() {
 
         const PIXELATED_FROM_ZOOM = mapManifest.maxNativeZoom;
         const updatePixelated = () => {
-            map.getContainer().classList.toggle('pixelated', true);
+            map.getContainer().classList.toggle('pixelated', map.getZoom() >= PIXELATED_FROM_ZOOM);
         };
         map.on('zoomend', updatePixelated);
         updatePixelated();
