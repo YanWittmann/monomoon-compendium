@@ -177,8 +177,9 @@ async function buildLayer(mapMode, layer, files, outputDir) {
                         composites[i] = {
                             index: i,
                             image: await sharp(composites[i])
-                                .resize({width: mapManifest.tileWidth / 2, kernel})
-                                .toBuffer()
+                                .resize({width: mapManifest.tileWidth / 2, kernel, fastShrinkOnLoad: false})
+                                .png()
+                                .toBuffer(),
                         };
                     }
 
