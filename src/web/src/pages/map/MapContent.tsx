@@ -83,12 +83,54 @@ export default function MapContent() {
         const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
 
         new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
-        new ScreenGrid({
-            ...generalLayerOptions,
-            maxNativeZoom: undefined,
-            pane: "overlay",
-        }, mapManifest).addTo(map);
-        new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
+        // new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
+
+        {
+            const { tileWidth, tileHeight, maxNativeZoom, bounds } = mapManifest;
+            const toLatLng = (px: number, py: number) => map.unproject([px, py], maxNativeZoom);
+
+            const top = bounds.minY * tileHeight;
+            const bottom = (bounds.maxY + 1) * tileHeight;
+            const left = bounds.minX * tileWidth;
+            const right = (bounds.maxX + 1) * tileWidth;
+
+            const gridLines: L.LatLng[][] = [];
+            for (let x = bounds.minX; x <= bounds.maxX + 1; x++) {
+                gridLines.push([toLatLng(x * tileWidth, top), toLatLng(x * tileWidth, bottom)]);
+            }
+            for (let y = bounds.minY; y <= bounds.maxY + 1; y++) {
+                gridLines.push([toLatLng(left, y * tileHeight), toLatLng(right, y * tileHeight)]);
+            }
+
+            L.polyline(gridLines, {
+                color: 'white',
+                opacity: 0.5,
+                weight: 1,
+                interactive: false,
+                pane: 'overlay',
+                className: 'room-grid',
+            }).addTo(map);
+
+            const roomLabels = L.layerGroup();
+            for (let x = bounds.minX; x <= bounds.maxX; x++) {
+                for (let y = bounds.minY; y <= bounds.maxY; y++) {
+                    const pad = (n: number) => (n < 0 ? "-" : "") + String(Math.abs(n)).padStart(2, "0");
+                    const label = `${pad(x)} ${pad(-y)}`;
+                    L.marker(toLatLng(x * tileWidth, y * tileHeight), {
+                        icon: L.divIcon({ className: 'room-label', html: label, iconSize: [0, 0] }),
+                        interactive: false,
+                        pane: 'overlay',
+                    }).addTo(roomLabels);
+                }
+            }
+
+            const updateLabels = () => {
+                if (map.getZoom() >= 3) roomLabels.addTo(map);
+                else roomLabels.remove();
+            };
+            map.on('zoomend', updateLabels);
+            updateLabels();
+        }
 
         const scale = 2 ** mapManifest.maxNativeZoom;
         const { minX, maxX, minY, maxY } = mapManifest.bounds;
@@ -110,6 +152,13 @@ export default function MapContent() {
             containerRef.current = null;
         };
     }, [mapManifest]);
+
+    useEffect(() => {
+        const container = mapRef.current?.getContainer();
+        if (!mapManifest || !container) return;
+        container.classList.toggle('show-grid', mapContext.toggles.includes('GRID'));
+        container.classList.toggle('game-numbers', mapContext.toggles.includes('GAME_FONT'));
+    }, [mapManifest, mapContext.toggles]);
 
     useEffect(() => {
         if (!mapManifest || !mapRef.current) return;
@@ -272,54 +321,6 @@ class CoordinateGridLayer extends L.GridLayer {
             ctx.fillText(`${coords.x}, ${coords.y}, ${coords.z}`, 8, 20);
         }
 
-        return tile;
-    }
-}
-
-class ScreenGrid extends L.GridLayer {
-    mapManifest: MapManifest;
-
-    constructor(options: L.GridLayerOptions, mapManifest: MapManifest) {
-        super(options);
-        this.mapManifest = mapManifest;
-    }
-
-    protected createTile(coords: L.Coords): HTMLElement {
-        const tile = L.DomUtil.create('canvas', 'leaflet-tile');
-        const { x: tw, y: th } = this.getTileSize();
-        tile.width = tw;
-        tile.height = th;
-        const ctx = tile.getContext('2d');
-        if (!ctx) return tile;
-
-        const sw = this.mapManifest.tileWidth, sh = this.mapManifest.tileHeight; // game screen size in pixels at maxNativeZoom
-        const scale = Math.pow(2, coords.z - this.mapManifest.maxNativeZoom);
-
-        const minCol = Math.floor((coords.x * tw / scale - 80 / scale) / sw);
-        const maxCol = Math.floor(((coords.x + 1) * tw / scale) / sw);
-        const minRow = Math.floor((coords.y * th / scale - 20 / scale) / sh);
-        const maxRow = Math.floor(((coords.y + 1) * th / scale) / sh);
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.lineWidth = 1;
-        ctx.font = '12px monospace';
-        ctx.fillStyle = '#fff';
-
-        for (let c = minCol; c <= maxCol; c++) {
-            const x = Math.round(c * sw * scale - coords.x * tw) + 0.5;
-            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, th); ctx.stroke();
-        }
-        for (let r = minRow; r <= maxRow; r++) {
-            const y = Math.round(r * sh * scale - coords.y * th) + 0.5;
-            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(tw, y); ctx.stroke();
-        }
-        if (sw * scale >= 36) {
-            for (let r = minRow; r <= maxRow; r++) {
-                for (let c = minCol; c <= maxCol; c++) {
-                    ctx.fillText(`${c},${r}`, c * sw * scale - coords.x * tw + 5, r * sh * scale - coords.y * th + 14);
-                }
-            }
-        }
         return tile;
     }
 }
