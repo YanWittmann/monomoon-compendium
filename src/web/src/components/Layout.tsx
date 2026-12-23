@@ -7,6 +7,7 @@ export default function Layout() {
                 <nav className="flex gap-4">
                     <Link to="/">MONOMOON COMPENDIUM&nbsp;&nbsp;|</Link>
                     <Link to="/map">Map</Link>
+                    <Link to="/book">Book</Link>
                 </nav>
             </header>
 

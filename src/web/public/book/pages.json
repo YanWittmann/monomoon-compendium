@@ -1,0 +1,408 @@
+[
+  {
+    "left": null,
+    "right": null,
+    "versions": [
+      {
+        "file": "00_front_cover_normal.png",
+        "look": "normal"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": null,
+      "name": "inside of the front cover"
+    },
+    "right": {
+      "page": 1,
+      "name": "intro"
+    },
+    "versions": [
+      {
+        "file": "01_cover_inside+p01_intro_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "01_cover_inside+p01_intro_blue.png",
+        "look": "blue"
+      },
+      {
+        "file": "01_cover_inside+p01_intro_crimson.png",
+        "look": "crimson"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 2,
+      "name": "merge_monomoon"
+    },
+    "right": {
+      "page": 3,
+      "name": "constellations"
+    },
+    "versions": [
+      {
+        "file": "02_p02_merge_monomoon+p03_constellations_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "02_p02_merge_monomoon+p03_constellations_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 4,
+      "name": "castle_interior"
+    },
+    "right": {
+      "page": 5,
+      "name": "throne"
+    },
+    "versions": [
+      {
+        "file": "03_p04_castle_interior+p05_throne_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "03_p04_castle_interior+p05_throne_blue.png",
+        "look": "blue"
+      },
+      {
+        "file": "03_p04_castle_interior+p05_throne_crimson.png",
+        "look": "crimson"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 6,
+      "name": "castle_power_mechanism"
+    },
+    "right": {
+      "page": 7,
+      "name": "constellation_owl"
+    },
+    "versions": [
+      {
+        "file": "04_p06_castle_power_mechanism+p07_constellation_owl_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "04_p06_castle_power_mechanism+p07_constellation_owl_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 8,
+      "name": "canvas_usage"
+    },
+    "right": {
+      "page": 9,
+      "name": "canvas_regions"
+    },
+    "versions": [
+      {
+        "file": "05_p08_canvas_usage+p09_canvas_regions_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "05_p08_canvas_usage+p09_canvas_regions_blue.png",
+        "look": "blue"
+      },
+      {
+        "file": "05_p08_canvas_usage+p09_canvas_regions_crimson.png",
+        "look": "crimson"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 10,
+      "name": "waterworks_map"
+    },
+    "right": {
+      "page": 11,
+      "name": "waterworks_water_wheel"
+    },
+    "versions": [
+      {
+        "file": "06_p10_waterworks_map+p11_waterworks_water_wheel_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "06_p10_waterworks_map+p11_waterworks_water_wheel_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 12,
+      "name": "checkpoint_mechanism"
+    },
+    "right": {
+      "page": 13,
+      "name": "engineers_tower"
+    },
+    "versions": [
+      {
+        "file": "07_p12_checkpoint_mechanism+p13_engineers_tower_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "07_p12_checkpoint_mechanism+p13_engineers_tower_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 14,
+      "name": "den_creatures"
+    },
+    "right": {
+      "page": 15,
+      "name": "swamp_creatures"
+    },
+    "versions": [
+      {
+        "file": "08_p14_den_creatures+p15_swamp_creatures_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "08_p14_den_creatures+p15_swamp_creatures_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 16,
+      "name": "slide"
+    },
+    "right": {
+      "page": 17,
+      "name": "magic_grid"
+    },
+    "versions": [
+      {
+        "file": "09_p16_slide+p17_magic_grid_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "09_p16_slide+p17_magic_grid_blue.png",
+        "look": "blue"
+      },
+      {
+        "file": "09_p16_slide+p17_magic_grid_crimson.png",
+        "look": "crimson"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 18,
+      "name": "water_dragon_magic_grid"
+    },
+    "right": {
+      "page": 19,
+      "name": "water_dragon_puzzle_hint"
+    },
+    "versions": [
+      {
+        "file": "10_p18_water_dragon_magic_grid+p19_water_dragon_puzzle_hint_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "10_p18_water_dragon_magic_grid+p19_water_dragon_puzzle_hint_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 20,
+      "name": "earth_dragon_magic_grid"
+    },
+    "right": {
+      "page": 21,
+      "name": "earth_dragon_puzzle_hint"
+    },
+    "versions": [
+      {
+        "file": "11_p20_earth_dragon_magic_grid+p21_earth_dragon_puzzle_hint_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "11_p20_earth_dragon_magic_grid+p21_earth_dragon_puzzle_hint_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 22,
+      "name": "sky_dragon_magic_grid"
+    },
+    "right": {
+      "page": 23,
+      "name": "sky_dragon_puzzle_hint"
+    },
+    "versions": [
+      {
+        "file": "12_p22_sky_dragon_magic_grid+p23_sky_dragon_puzzle_hint_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "12_p22_sky_dragon_magic_grid+p23_sky_dragon_puzzle_hint_blue.png",
+        "look": "blue"
+      },
+      {
+        "file": "12_p22_sky_dragon_magic_grid+p23_sky_dragon_puzzle_hint_crimson.png",
+        "look": "crimson"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 24,
+      "name": "chest_door"
+    },
+    "right": {
+      "page": 25,
+      "name": "chest_repel_stone"
+    },
+    "versions": [
+      {
+        "file": "13_p24_chest_door+p25_chest_repel_stone_unsolved_normal.png",
+        "look": "normal",
+        "state": "unsolved"
+      },
+      {
+        "file": "13_p24_chest_door+p25_chest_repel_stone_unsolved_blue.png",
+        "look": "blue",
+        "state": "unsolved"
+      },
+      {
+        "file": "13_p24_chest_door+p25_chest_repel_stone_solved_normal.png",
+        "look": "normal",
+        "state": "solved"
+      },
+      {
+        "file": "13_p24_chest_door+p25_chest_repel_stone_solved_blue.png",
+        "look": "blue",
+        "state": "solved"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 26,
+      "name": "chest_ritual_bed"
+    },
+    "right": {
+      "page": 27,
+      "name": "chest_diamonds_wall"
+    },
+    "versions": [
+      {
+        "file": "14_p26_chest_ritual_bed+p27_chest_diamonds_wall_unsolved_normal.png",
+        "look": "normal",
+        "state": "unsolved"
+      },
+      {
+        "file": "14_p26_chest_ritual_bed+p27_chest_diamonds_wall_unsolved_blue.png",
+        "look": "blue",
+        "state": "unsolved"
+      },
+      {
+        "file": "14_p26_chest_ritual_bed+p27_chest_diamonds_wall_solved_normal.png",
+        "look": "normal",
+        "state": "solved"
+      },
+      {
+        "file": "14_p26_chest_ritual_bed+p27_chest_diamonds_wall_solved_blue.png",
+        "look": "blue",
+        "state": "solved"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 28,
+      "name": "ruins_emblems"
+    },
+    "right": {
+      "page": 29,
+      "name": "ending"
+    },
+    "versions": [
+      {
+        "file": "15_p28_ruins_emblems+p29_ending_normal.png",
+        "look": "normal"
+      },
+      {
+        "file": "15_p28_ruins_emblems+p29_ending_blue.png",
+        "look": "blue"
+      }
+    ]
+  },
+  {
+    "left": {
+      "page": 30,
+      "name": "relics"
+    },
+    "right": {
+      "page": null,
+      "name": "inside of the back cover, with the poem"
+    },
+    "versions": [
+      {
+        "file": "16_p30_relics+cover_inside_unsolved_normal.png",
+        "look": "normal",
+        "state": "unsolved"
+      },
+      {
+        "file": "16_p30_relics+cover_inside_unsolved_blue.png",
+        "look": "blue",
+        "state": "unsolved"
+      },
+      {
+        "file": "16_p30_relics+cover_inside_unsolved_crimson.png",
+        "look": "crimson",
+        "state": "unsolved"
+      },
+      {
+        "file": "16_p30_relics+cover_inside_solved_normal.png",
+        "look": "normal",
+        "state": "solved"
+      },
+      {
+        "file": "16_p30_relics+cover_inside_solved_blue.png",
+        "look": "blue",
+        "state": "solved"
+      },
+      {
+        "file": "16_p30_relics+cover_inside_solved_crimson.png",
+        "look": "crimson",
+        "state": "solved"
+      }
+    ]
+  },
+  {
+    "left": null,
+    "right": null,
+    "versions": [
+      {
+        "file": "17_back_cover_normal.png",
+        "look": "normal"
+      }
+    ]
+  }
+]
