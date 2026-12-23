@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:tiles": "node scripts/build-map-tiles.mjs",
+    "build:stitched-maps": "node scripts/build-map-stitched.mjs",
+    "build:full": "npm run build:tiles && npm run build:stitched-maps && npm run build",
     "lint": "oxlint",
     "preview": "vite preview"
   },

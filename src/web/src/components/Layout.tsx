@@ -5,7 +5,7 @@ export default function Layout() {
         <div className="flex flex-col min-h-screen">
             <header className="p-4 border-b border-[#ccc]">
                 <nav className="flex gap-4">
-                    <Link to="/">Home</Link>
+                    <Link to="/">MONOMOON COMPENDIUM&nbsp;&nbsp;|</Link>
                     <Link to="/map">Map</Link>
                 </nav>
             </header>
@@ -13,10 +13,6 @@ export default function Layout() {
             <main className="flex-1 flex flex-col">
                 <Outlet/>
             </main>
-
-            <footer className="p-4 border-t border-[#ccc] text-center">
-                <p>MONOMOON COMPENDIUM</p>
-            </footer>
         </div>
     );
 }

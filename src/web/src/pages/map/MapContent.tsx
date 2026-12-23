@@ -42,7 +42,7 @@ export default function MapContent() {
 
     useEffect(() => {
         let ignore = false;
-        fetch(`${import.meta.env.BASE_URL}maps/manifest.json`)
+        fetch(`${import.meta.env.BASE_URL}maps/layers/manifest.json`)
             .then((res) => res.json())
             .then((data: MapManifest) => {
                 if (!ignore) setMapManifest(data);
@@ -83,6 +83,11 @@ export default function MapContent() {
         const generalLayerOptions = constructDefaultGeneralLayerOptions(mapManifest);
 
         new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
+        new ScreenGrid({
+            ...generalLayerOptions,
+            maxNativeZoom: undefined,
+            pane: "overlay",
+        }, mapManifest).addTo(map);
         new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
 
         const scale = 2 ** mapManifest.maxNativeZoom;
@@ -174,7 +179,7 @@ class ActualContentLayer extends L.GridLayer {
         if (this.mapManifest.variants[this.mapMode]?.[this.layerDef.id]?.[coords.z]?.includes(`${coords.x},${coords.y}`)) {
             const ctx = tile.getContext('2d');
             if (ctx) {
-                const imgUrl = `${import.meta.env.BASE_URL}maps/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;
+                const imgUrl = `${import.meta.env.BASE_URL}maps/layers/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;
                 const img = new Image();
                 img.onload = () => {
                     ctx.drawImage(img, 0, 0, size.x, size.y);
@@ -200,7 +205,7 @@ class EmptyLayer extends L.GridLayer {
         super(options);
         this.mapManifest = mapManifest;
 
-        const bgUrl = `${import.meta.env.BASE_URL}maps/bg.webp`;
+        const bgUrl = `${import.meta.env.BASE_URL}maps/layers/bg.webp`;
         this.bgImage = new Promise((resolve, reject) => {
             const img = new Image();
             img.onload = () => resolve(img);
@@ -267,6 +272,54 @@ class CoordinateGridLayer extends L.GridLayer {
             ctx.fillText(`${coords.x}, ${coords.y}, ${coords.z}`, 8, 20);
         }
 
+        return tile;
+    }
+}
+
+class ScreenGrid extends L.GridLayer {
+    mapManifest: MapManifest;
+
+    constructor(options: L.GridLayerOptions, mapManifest: MapManifest) {
+        super(options);
+        this.mapManifest = mapManifest;
+    }
+
+    protected createTile(coords: L.Coords): HTMLElement {
+        const tile = L.DomUtil.create('canvas', 'leaflet-tile');
+        const { x: tw, y: th } = this.getTileSize();
+        tile.width = tw;
+        tile.height = th;
+        const ctx = tile.getContext('2d');
+        if (!ctx) return tile;
+
+        const sw = this.mapManifest.tileWidth, sh = this.mapManifest.tileHeight; // game screen size in pixels at maxNativeZoom
+        const scale = Math.pow(2, coords.z - this.mapManifest.maxNativeZoom);
+
+        const minCol = Math.floor((coords.x * tw / scale - 80 / scale) / sw);
+        const maxCol = Math.floor(((coords.x + 1) * tw / scale) / sw);
+        const minRow = Math.floor((coords.y * th / scale - 20 / scale) / sh);
+        const maxRow = Math.floor(((coords.y + 1) * th / scale) / sh);
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.font = '12px monospace';
+        ctx.fillStyle = '#fff';
+
+        for (let c = minCol; c <= maxCol; c++) {
+            const x = Math.round(c * sw * scale - coords.x * tw) + 0.5;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, th); ctx.stroke();
+        }
+        for (let r = minRow; r <= maxRow; r++) {
+            const y = Math.round(r * sh * scale - coords.y * th) + 0.5;
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(tw, y); ctx.stroke();
+        }
+        if (sw * scale >= 36) {
+            for (let r = minRow; r <= maxRow; r++) {
+                for (let c = minCol; c <= maxCol; c++) {
+                    ctx.fillText(`${c},${r}`, c * sw * scale - coords.x * tw + 5, r * sh * scale - coords.y * th + 14);
+                }
+            }
+        }
         return tile;
     }
 }
