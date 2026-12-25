@@ -19,10 +19,10 @@ Because I was already capturing so much data, I also captured all book pages wit
 
 You can also download the full map PNGs here:
 
-|            | Solved       | Unsolved     |
-|------------|--------------|--------------|
-| Everything | [Download]() | [Download]() |
-| Empty      | [Download]() | [Download]() |
+|            | Solved                                                                                       | Unsolved                                                                                       |
+|------------|----------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| Everything | [Download](https://yanwittmann.github.io/monomoon-compendium/maps/stitched/solved_full.png)  | [Download](https://yanwittmann.github.io/monomoon-compendium/maps/stitched/unsolved_full.png)  |
+| Empty      | [Download](https://yanwittmann.github.io/monomoon-compendium/maps/stitched/solved_empty.png) | [Download](https://yanwittmann.github.io/monomoon-compendium/maps/stitched/unsolved_empty.png) |
 
 ## Disclaimer
 
