@@ -14,7 +14,7 @@ export default function HomePage() {
     const shadowColorVarName = mouseDown ? "--color-game-blue" : "--color-game-moon";
 
     return (
-        <section className="flex flex-col gap-4 p-4 sm:p-8 flex-1 text-white starry-bg">
+        <section className="relative flex flex-col gap-4 p-4 sm:p-8 flex-1 text-white starry-bg">
             <div className="flex flex-col items-center gap-8 mt-[10%]">
                 <div className="flex flex-row gap-2 items-center">
                     <img src={moonTexture} width="50" height="50"
@@ -37,6 +37,8 @@ export default function HomePage() {
                 <p><a href="https://www.gentlegiantgames.com/" className="underline">MONOMOON</a> is property of Gentle
                     Giant Games</p>
             </footer>
+            {/* index.css switches it to the active animation while the layout hides the cursor */}
+            <div className="repel-stone" aria-hidden/>
         </section>
     );
 }

@@ -110,6 +110,36 @@ a, button:enabled, .leaflet-interactive, .cursor-pointer {
     cursor: url("/textures/moon/moon_1_bright.png") 16 16, auto !important;
 }
 
+.repel-stone {
+    position: absolute;
+    right: 2rem;
+    bottom: 0;
+    width: 208px;
+    height: 450px;
+    background: url("/textures/repel_stone/stone_inactive.png") center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.cursor-hidden .repel-stone {
+    animation: repel-stone 800ms steps(1) infinite;
+}
+
+@keyframes repel-stone {
+    0% {
+        background-image: url("/textures/repel_stone/stone_active_1.png");
+    }
+    25% {
+        background-image: url("/textures/repel_stone/stone_active_2.png");
+    }
+    50% {
+        background-image: url("/textures/repel_stone/stone_active_3.png");
+    }
+    75%, 100% {
+        background-image: url("/textures/repel_stone/stone_active_4.png");
+    }
+}
+
 /* set by the layout after a page change while a button is held; same specificity and later, so it wins over the rule above */
 .cursor-hidden, .cursor-hidden * {
     cursor: none !important;
