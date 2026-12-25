@@ -1,5 +1,57 @@
 @import "tailwindcss";
 
+@theme {
+    --color-game-blue: #1effff;
+    --color-game-crimson: #ff0040;
+    --color-game-moon: #ffffa7;
+}
+
+@layer components {
+    .retro-bar {
+        @apply flex items-center gap-3 h-14 px-3 bg-white border-black;
+    }
+
+    .retro-btn {
+        @apply flex items-center justify-center min-h-10 px-2 text-center uppercase border-[3px] border-black bg-white text-black shadow-[3px_3px_0_#000] select-none;
+    }
+
+    .retro-btn:active:not(:disabled), .retro-btn[aria-pressed="true"], .retro-btn:has(+ :popover-open) {
+        @apply translate-x-[3px] translate-y-[3px] shadow-none;
+    }
+
+    .retro-btn[aria-pressed="true"], .retro-btn:has(+ :popover-open) {
+        @apply bg-neutral-300;
+    }
+
+    .retro-btn:disabled {
+        @apply text-neutral-400;
+    }
+
+    .retro-btn.unavailable {
+        @apply border-dashed;
+    }
+
+    .glow-blue:not([aria-pressed="false"]) {
+        @apply bg-neutral-900 text-game-blue;
+    }
+
+    .glow-crimson:not([aria-pressed="false"]) {
+        @apply bg-neutral-900 text-game-crimson;
+    }
+
+    .retro-input {
+        @apply w-[7ch] border-[3px] border-black text-center outline-none focus:bg-neutral-200;
+    }
+
+    .retro-panel {
+        @apply inset-auto top-14 right-0 m-0 w-full sm:w-md p-3 gap-3 flex-col bg-white border-0 border-b-[3px] sm:border-l-[3px] border-black;
+    }
+
+    .retro-panel:popover-open {
+        @apply flex;
+    }
+}
+
 @font-face {
     font-family: "Jersey 10";
     font-style: normal;
@@ -30,6 +82,27 @@
     font-style: normal;
     font-size-adjust: 1;
     line-height: 1.8;
+}
+
+body {
+    cursor: url("/textures/moon/moon_0_normal.png") 16 16, auto;
+}
+
+a, button:enabled, .leaflet-interactive, .cursor-pointer {
+    cursor: url("/textures/moon/moon_1_bright.png") 16 16, pointer;
+}
+
+.leaflet-container.leaflet-grab {
+    cursor: url("/textures/moon/moon_0_normal.png") 16 16, grab;
+}
+
+.leaflet-dragging .leaflet-container.leaflet-grab {
+    cursor: url("/textures/moon/moon_1_bright.png") 16 16, grabbing;
+}
+
+/* while the mouse is held down the page is :active, so every element shows the bright moon, whatever cursor it has otherwise */
+:root:active, :root:active * {
+    cursor: url("/textures/moon/moon_1_bright.png") 16 16, auto !important;
 }
 
 .leaflet-container.pixelated .leaflet-tile {

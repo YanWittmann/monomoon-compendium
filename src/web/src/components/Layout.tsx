@@ -1,17 +1,10 @@
-import { Link, Outlet } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 
+// exactly screen height, so app pages like the map can fill it with flex-1; longer pages scroll inside main
 export default function Layout() {
     return (
-        <div className="flex flex-col min-h-screen">
-            <header className="p-4 border-b border-[#ccc]">
-                <nav className="flex gap-4">
-                    <Link to="/">MONOMOON COMPENDIUM&nbsp;&nbsp;|</Link>
-                    <Link to="/map">Map</Link>
-                    <Link to="/book">Book</Link>
-                </nav>
-            </header>
-
-            <main className="flex-1 flex flex-col">
+        <div className="flex flex-col h-dvh">
+            <main className="flex-1 min-h-0 flex flex-col overflow-auto">
                 <Outlet/>
             </main>
         </div>
