@@ -121,6 +121,12 @@ a, button:enabled, .leaflet-interactive, .cursor-pointer {
     pointer-events: none;
 }
 
+@media (width < 52rem) {
+    .repel-stone {
+        display: none;
+    }
+}
+
 .cursor-hidden .repel-stone {
     animation: repel-stone 800ms steps(1) infinite;
 }

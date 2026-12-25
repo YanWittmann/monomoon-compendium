@@ -18,7 +18,7 @@ export default function HomePage() {
             <div className="flex flex-col items-center gap-8 mt-[10%]">
                 <div className="flex flex-row gap-2 items-center">
                     <img src={moonTexture} width="50" height="50"
-                         style={{imageRendering: "pixelated"}}/>
+                         style={{ imageRendering: "pixelated" }}/>
                     <h1 className="text-4xl [text-shadow:0_-2px_0_var(--title-shadow),0_2px_0_var(--title-shadow)]"
                         style={{ "--title-shadow": `var(${shadowColorVarName})` } as CSSProperties}>MONOMOON</h1>
                 </div>
@@ -26,18 +26,18 @@ export default function HomePage() {
                 <nav className="grid sm:grid-cols-2 gap-6 max-w-4xl mt-2">
                     {SECTIONS.map(section =>
                         <Link key={section.name} to={section.to} className="retro-btn gap-2">
-                            <img src={`${import.meta.env.BASE_URL}${section.icon}`} alt="" width="22" height="22" draggable={false}
+                            <img src={`${import.meta.env.BASE_URL}${section.icon}`} alt="" width="22" height="22"
+                                 draggable={false}
                                  className="[image-rendering:pixelated]"/>
                             {section.name}
                         </Link>)}
                 </nav>
             </div>
-            <footer className="mt-auto">
-                <p>Code on <a href="https://github.com/YanWittmann/monomoon-compendium" className="underline">GitHub</a> | Created by Yan Wittmann</p>
-                <p><a href="https://www.gentlegiantgames.com/" className="underline">MONOMOON</a> is property of Gentle
-                    Giant Games</p>
+            <footer className="mt-auto z-20">
+                <p>Code on <a href="https://github.com/YanWittmann/monomoon-compendium"
+                              className="underline">GitHub</a> | Created by Yan Wittmann</p>
+                <p>Fan project, not affiliated with <a href="https://www.gentlegiantgames.com/" className="underline">Gentle Giant Games</a>.</p>
             </footer>
-            {/* index.css switches it to the active animation while the layout hides the cursor */}
             <div className="repel-stone" aria-hidden/>
         </section>
     );
