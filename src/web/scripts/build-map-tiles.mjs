@@ -36,7 +36,7 @@ await runLimited(jobs, 12, ([mapMode, layer, files]) =>
 
 fs.writeFileSync(path.join(outputBaseDir, 'manifest.json'), JSON.stringify(mapManifest));
 
-await sharp(path.join(inputBaseDir, 'completed/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
+await sharp(path.join(inputBaseDir, 'solved/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
 
 // SECTION: core logic and utilities
 

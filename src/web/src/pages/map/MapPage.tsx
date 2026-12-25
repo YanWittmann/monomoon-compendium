@@ -25,8 +25,8 @@ function MapToolbar() {
 
     return <div className="retro-bar border-b-[3px]">
         <HomeButton/>
-        <button {...onPress(() => toggleToggle("MODE_COMPLETED"))} className="retro-btn ml-auto w-[12ch]">
-            {toggles.includes("MODE_COMPLETED") ? "Completed" : "Fresh"}
+        <button {...onPress(() => toggleToggle("MODE_SOLVED"))} className="retro-btn ml-auto w-[12ch]">
+            {toggles.includes("MODE_SOLVED") ? "Solved" : "Unsolved"}
         </button>
 
         <button popoverTarget="map-options" className="retro-btn">Options</button>
@@ -47,7 +47,7 @@ function MapToolbar() {
             </svg>
         </button>
         <div id="map-download" popover="" className="retro-panel">
-            {["fresh", "completed"].map(mode =>
+            {["unsolved", "solved"].map(mode =>
                 <Group key={mode} name={mode}>
                     <a href={stitchedUrl(`${mode}_empty`)} target="_blank" className="retro-btn">Plain</a>
                     <a href={stitchedUrl(`${mode}_full`)} target="_blank" className="retro-btn">All layers</a>

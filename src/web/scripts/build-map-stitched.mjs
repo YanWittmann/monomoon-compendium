@@ -9,19 +9,19 @@ const outputBaseDir = "public/maps/stitched";
 const layerOrder = ["base", "blocks_off", "stones_on", "blue", "crimson", "creatures", "creatures_blue", "creatures_crimson", "darkness_off"];
 
 const configurations = {
-    completed_empty: {mapMode: "completed", layers: ["base", "blocks_off"]},
-    completed_full: {
-        mapMode: "completed",
+    solved_empty: {mapMode: "solved", layers: ["base", "blocks_off"]},
+    solved_full: {
+        mapMode: "solved",
         layers: ["base", "stones_on", "darkness_off", "blue", "crimson", "creatures"]
     },
-    fresh_empty: {mapMode: "fresh", layers: ["base", "blocks_off"]},
-    fresh_full: {mapMode: "fresh", layers: ["base", "stones_on", "darkness_off", "blue", "crimson", "creatures"]},
+    unsolved_empty: {mapMode: "unsolved", layers: ["base", "blocks_off"]},
+    unsolved_full: {mapMode: "unsolved", layers: ["base", "stones_on", "darkness_off", "blue", "crimson", "creatures"]},
 };
 
 fs.rmSync(outputBaseDir, {recursive: true, force: true});
 fs.mkdirSync(outputBaseDir, {recursive: true});
 
-const background = await buildRoomImage(path.join(inputBaseDir, 'completed/base', '-1_06.png'), []);
+const background = await buildRoomImage(path.join(inputBaseDir, 'solved/base', '-1_06.png'), []);
 
 const {
     inputFiles,
@@ -58,7 +58,7 @@ for (let [name, config] of Object.entries(configurations)) {
             .filter(a => config.layers.includes(a.layer))
             .filter(a => config.mapMode === a.mapMode);
 
-        const baseRoom = files.find(a => a.layer === "base")?.path ?? path.join(inputBaseDir, 'completed/base', '-1_06.png');
+        const baseRoom = files.find(a => a.layer === "base")?.path ?? path.join(inputBaseDir, 'solved/base', '-1_06.png');
         const remainingLayers = files.filter(a => a.layer !== "base");
 
         const roomImage = await buildRoomImage(baseRoom, remainingLayers.map(a => a.path));
