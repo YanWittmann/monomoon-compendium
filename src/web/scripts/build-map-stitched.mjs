@@ -31,12 +31,13 @@ const {
 } = readInputFiles(inputBaseDir);
 
 const inputFilesByCoordinate = {};
-Object.entries(inputFiles).flatMap(([mapMode, layerData]) =>
-    Object.entries(layerData).map(([layer, files]) => {
+for (let layerData of Object.values(inputFiles)) {
+    for (let files of Object.values(layerData)) {
         for (let file of files) {
             (inputFilesByCoordinate[file.x + "_" + file.y] ??= []).push(file);
         }
-    }));
+    }
+}
 
 for (let /** @type {InputFile[]} */ files of Object.values(inputFilesByCoordinate)) {
     files.sort((a, b) => layerOrder.indexOf(a.layer) - layerOrder.indexOf(b.layer));

@@ -5,13 +5,17 @@ import { useMouseDown } from '../util/useMouseDown.ts';
 export default function Layout() {
     const { key } = useLocation();
     const mouseDown = useMouseDown();
+    const [seenKey, setSeenKey] = useState(key);
     const [cursorHidden, setCursorHidden] = useState(false);
 
-    // a page change while a button is held, such as a left click with the right button held, hides the cursor until release
-    useEffect(() => setCursorHidden(mouseDown), [key]);
-    useEffect(() => {
-        if (!mouseDown) setCursorHidden(false);
-    }, [mouseDown]);
+    // a page change while a button is held, such as a left click with the right button held, hides the cursor until release;
+    // adjusted during render rather than in effects, which react supports for a component's own state
+    if (key !== seenKey) {
+        setSeenKey(key);
+        setCursorHidden(mouseDown);
+    } else if (cursorHidden && !mouseDown) {
+        setCursorHidden(false);
+    }
 
     // block context menu on interaction elements, also on next page when navigated
     useEffect(() => {

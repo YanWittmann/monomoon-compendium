@@ -1,4 +1,4 @@
-import { useMapContext } from "./MapContext.tsx";
+import { useMapContext } from "./useMapContext.ts";
 import {
     determineActiveLayers,
     determineMapMode,
@@ -304,6 +304,7 @@ class EmptyLayer extends L.GridLayer {
     }
 }
 
+// oxlint-disable-next-line no-unused-vars
 class CoordinateGridLayer extends L.GridLayer {
     createTile(coords: L.Coords) {
         const tile = L.DomUtil.create('canvas', 'leaflet-tile');

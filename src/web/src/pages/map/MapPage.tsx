@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import MapContent from "./MapContent.tsx";
-import { MapContextProvider, useMapContext } from "./MapContext.tsx";
+import { MapContextProvider } from "./MapContext.tsx";
+import { useMapContext } from "./useMapContext.ts";
 import { MAP_TOGGLES, type MapLayerToggleKey } from "./MapLogic.ts";
 import HomeButton from "../../components/HomeButton.tsx";
 import { onPress } from "../../components/onPress.ts";

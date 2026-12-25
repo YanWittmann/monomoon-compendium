@@ -24,7 +24,6 @@ fs.mkdirSync(outputBaseDir, {recursive: true});
 
 const {
     inputFiles,
-    width, height,
     /** @type {TileConfig} */ mapManifest
 } = readInputFiles(inputBaseDir);
 
