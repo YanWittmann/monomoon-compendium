@@ -33,7 +33,7 @@ export default function HomePage() {
                 </nav>
             </div>
             <footer className="mt-auto">
-                <p>Code on <a href="TODO" className="underline">GitHub</a> | Created by Yan Wittmann</p>
+                <p>Code on <a href="https://github.com/YanWittmann/monomoon-compendium" className="underline">GitHub</a> | Created by Yan Wittmann</p>
                 <p><a href="https://www.gentlegiantgames.com/" className="underline">MONOMOON</a> is property of Gentle
                     Giant Games</p>
             </footer>
