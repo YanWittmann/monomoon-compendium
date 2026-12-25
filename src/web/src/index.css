@@ -7,6 +7,11 @@
 }
 
 @layer components {
+    /* the starfield texture of the game's unassigned rooms, generated into public/maps by scripts/build-map-tiles.mjs */
+    .starry-bg {
+        background: #060606 url("/maps/layers/bg.webp");
+    }
+
     .retro-bar {
         @apply flex items-center gap-3 h-14 px-3 bg-white border-black;
     }
@@ -100,9 +105,14 @@ a, button:enabled, .leaflet-interactive, .cursor-pointer {
     cursor: url("/textures/moon/moon_1_bright.png") 16 16, grabbing;
 }
 
-/* while the mouse is held down the page is :active, so every element shows the bright moon, whatever cursor it has otherwise */
-:root:active, :root:active * {
+/* set by the layout while any mouse button is held, including the right one, which :active would not cover */
+.mouse-down, .mouse-down * {
     cursor: url("/textures/moon/moon_1_bright.png") 16 16, auto !important;
+}
+
+/* set by the layout after a page change while a button is held; same specificity and later, so it wins over the rule above */
+.cursor-hidden, .cursor-hidden * {
+    cursor: none !important;
 }
 
 .leaflet-container.pixelated .leaflet-tile {

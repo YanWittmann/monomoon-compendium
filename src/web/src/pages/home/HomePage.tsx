@@ -1,9 +1,10 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { useMouseDown } from "../../util/useMouseDown.ts";
 
 const SECTIONS = [
-    { name: "Map", to: "/map" },
-    { name: "Book", to: "/book" },
+    { name: "Map", to: "/map", icon: "textures/inventory/map-lit.png" },
+    { name: "Book", to: "/book", icon: "textures/inventory/book-lit.png" },
 ];
 
 export default function HomePage() {
@@ -13,18 +14,20 @@ export default function HomePage() {
     const shadowColorVarName = mouseDown ? "--color-game-blue" : "--color-game-moon";
 
     return (
-        <section className="flex flex-col gap-4 p-4 sm:p-8 flex-1 text-white"
-                 style={{ backgroundImage: `url(${import.meta.env.BASE_URL}maps/layers/bg.webp)` }}>
+        <section className="flex flex-col gap-4 p-4 sm:p-8 flex-1 text-white starry-bg">
             <div className="flex flex-col items-center gap-8 mt-[10%]">
                 <div className="flex flex-row gap-2 items-center">
                     <img src={moonTexture} width="50" height="50"
                          style={{imageRendering: "pixelated"}}/>
-                    <h1 className={`text-4xl [text-shadow:0_-2px_0_var(${shadowColorVarName}),0_2px_0_var(${shadowColorVarName})]`}>MONOMOON</h1>
+                    <h1 className="text-4xl [text-shadow:0_-2px_0_var(--title-shadow),0_2px_0_var(--title-shadow)]"
+                        style={{ "--title-shadow": `var(${shadowColorVarName})` } as CSSProperties}>MONOMOON</h1>
                 </div>
                 <p className="text-center">This page contains full game spoilers!</p>
                 <nav className="grid sm:grid-cols-2 gap-6 max-w-4xl mt-2">
                     {SECTIONS.map(section =>
-                        <Link key={section.name} to={section.to} className="retro-btn">
+                        <Link key={section.name} to={section.to} className="retro-btn gap-2">
+                            <img src={`${import.meta.env.BASE_URL}${section.icon}`} alt="" width="22" height="22" draggable={false}
+                                 className="[image-rendering:pixelated]"/>
                             {section.name}
                         </Link>)}
                 </nav>

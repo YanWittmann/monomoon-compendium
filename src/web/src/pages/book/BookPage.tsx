@@ -60,7 +60,7 @@ export default function BookPage() {
     const version = spread && (spread.versions.find(v => v.look === look && matchesState(v)) ?? spread.versions.find(matchesState));
     const label = spread ? labelOf(spreads, index) : "";
 
-    return <div className="flex-1 min-h-0 flex flex-col bg-neutral-900">
+    return <div className="flex-1 min-h-0 flex flex-col starry-bg">
         <div className="retro-bar grid grid-cols-[1fr_auto_1fr] justify-items-start border-b-[3px]">
             <HomeButton/>
             {spread && <div className="flex gap-3">

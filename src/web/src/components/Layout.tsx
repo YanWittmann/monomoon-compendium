@@ -1,9 +1,35 @@
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Outlet, useLocation } from 'react-router-dom';
+import { useMouseDown } from '../util/useMouseDown.ts';
 
-// exactly screen height, so app pages like the map can fill it with flex-1; longer pages scroll inside main
 export default function Layout() {
+    const { key } = useLocation();
+    const mouseDown = useMouseDown();
+    const [cursorHidden, setCursorHidden] = useState(false);
+
+    // a page change while a button is held, such as a left click with the right button held, hides the cursor until release
+    useEffect(() => setCursorHidden(mouseDown), [key]);
+    useEffect(() => {
+        if (!mouseDown) setCursorHidden(false);
+    }, [mouseDown]);
+
+    // block context menu on interaction elements, also on next page when navigated
+    useEffect(() => {
+        const block = (e: MouseEvent) => {
+            if (!e.shiftKey && e.target instanceof Element && e.target.closest("a, button")) e.preventDefault();
+        };
+        window.addEventListener("contextmenu", block);
+        return () => window.removeEventListener("contextmenu", block);
+    }, []);
+    useEffect(() => {
+        if (!cursorHidden) return;
+        const block = (e: MouseEvent) => e.preventDefault();
+        window.addEventListener("contextmenu", block, { once: true });
+        window.addEventListener("mousedown", () => window.removeEventListener("contextmenu", block), { once: true });
+    }, [cursorHidden]);
+
     return (
-        <div className="flex flex-col h-dvh">
+        <div className={`flex flex-col h-dvh ${mouseDown ? "mouse-down" : ""} ${cursorHidden ? "cursor-hidden" : ""}`}>
             <main className="flex-1 min-h-0 flex flex-col overflow-auto">
                 <Outlet/>
             </main>
