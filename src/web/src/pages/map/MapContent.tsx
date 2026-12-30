@@ -9,6 +9,7 @@ import {
 } from "./MapLogic.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L, { type DoneCallback, type GridLayerOptions, Point } from "leaflet";
+import { formatRoomLabel, latLngToTile, tileKey, tileToLatLng } from "./MapCoords.ts";
 
 export interface MapManifest {
     tileWidth: number;
@@ -16,6 +17,12 @@ export interface MapManifest {
     maxNativeZoom: number;
     bounds: { minX: number; maxX: number; minY: number; maxY: number };
     variants: Record<string, Record<string, Record<string, string[]>>>;
+    alternates: Record<string, MapAlternate[]>;
+}
+
+export interface MapAlternate {
+    label: string;
+    image: string;
 }
 
 function constructDefaultGeneralLayerOptions(mapManifest: MapManifest) {
@@ -85,21 +92,16 @@ export default function MapContent() {
         new EmptyLayer({ ...generalLayerOptions, pane: "emptyBackground" }, mapManifest).addTo(map);
         // new CoordinateGridLayer({ ...generalLayerOptions, pane: "debugOverlay" }).addTo(map);
 
+        const { minX, maxX, minY, maxY } = mapManifest.bounds;
+        const toLatLng = (x: number, y: number) => tileToLatLng(map, mapManifest, x, y);
+
         {
-            const { tileWidth, tileHeight, maxNativeZoom, bounds } = mapManifest;
-            const toLatLng = (px: number, py: number) => map.unproject([px, py], maxNativeZoom);
-
-            const top = bounds.minY * tileHeight;
-            const bottom = (bounds.maxY + 1) * tileHeight;
-            const left = bounds.minX * tileWidth;
-            const right = (bounds.maxX + 1) * tileWidth;
-
             const gridLines: L.LatLng[][] = [];
-            for (let x = bounds.minX; x <= bounds.maxX + 1; x++) {
-                gridLines.push([toLatLng(x * tileWidth, top), toLatLng(x * tileWidth, bottom)]);
+            for (let x = minX; x <= maxX + 1; x++) {
+                gridLines.push([toLatLng(x, minY), toLatLng(x, maxY + 1)]);
             }
-            for (let y = bounds.minY; y <= bounds.maxY + 1; y++) {
-                gridLines.push([toLatLng(left, y * tileHeight), toLatLng(right, y * tileHeight)]);
+            for (let y = minY; y <= maxY + 1; y++) {
+                gridLines.push([toLatLng(minX, y), toLatLng(maxX + 1, y)]);
             }
 
             L.polyline(gridLines, {
@@ -112,12 +114,10 @@ export default function MapContent() {
             }).addTo(map);
 
             const roomLabels = L.layerGroup();
-            for (let x = bounds.minX; x <= bounds.maxX; x++) {
-                for (let y = bounds.minY; y <= bounds.maxY; y++) {
-                    const pad = (n: number) => (n < 0 ? "-" : "") + String(Math.abs(n)).padStart(2, "0");
-                    const label = `${pad(x)} ${pad(-y)}`;
-                    L.marker(toLatLng(x * tileWidth, y * tileHeight), {
-                        icon: L.divIcon({ className: 'room-label', html: label, iconSize: [0, 0] }),
+            for (let x = minX; x <= maxX; x++) {
+                for (let y = minY; y <= maxY; y++) {
+                    L.marker(toLatLng(x, y), {
+                        icon: L.divIcon({ className: 'room-label', html: formatRoomLabel(x, y), iconSize: [0, 0] }),
                         interactive: false,
                         pane: 'overlay',
                     }).addTo(roomLabels);
@@ -132,13 +132,7 @@ export default function MapContent() {
             updateLabels();
         }
 
-        const scale = 2 ** mapManifest.maxNativeZoom;
-        const { minX, maxX, minY, maxY } = mapManifest.bounds;
-        const bounds: L.LatLngBoundsExpression = [
-            [(-(maxY + 1) * mapManifest.tileHeight) / scale, (minX * mapManifest.tileWidth) / scale],
-            [(-minY * mapManifest.tileHeight) / scale, ((maxX + 1) * mapManifest.tileWidth) / scale],
-        ];
-        map.fitBounds(bounds);
+        map.fitBounds(L.latLngBounds(toLatLng(minX, minY), toLatLng(maxX + 1, maxY + 1)));
 
         const PIXELATED_FROM_ZOOM = mapManifest.maxNativeZoom;
         const updatePixelated = () => {
@@ -146,6 +140,17 @@ export default function MapContent() {
         };
         map.on('zoomend', updatePixelated);
         updatePixelated();
+
+        map.on('click', e => {
+            const { x, y } = latLngToTile(map, mapManifest, e.latlng);
+            console.log(x, y);
+            const alternates = mapManifest.alternates[tileKey(x, y)];
+            if (alternates) {
+                for (let alternate of alternates) {
+                    console.log(alternate.label, `${import.meta.env.BASE_URL}maps/layers/alternates/${alternate.image}`);
+                }
+            }
+        });
 
         return () => {
             map.remove();
@@ -225,7 +230,7 @@ class ActualContentLayer extends L.GridLayer {
         tile.width = size.x;
         tile.height = size.y;
 
-        if (this.mapManifest.variants[this.mapMode]?.[this.layerDef.id]?.[coords.z]?.includes(`${coords.x},${coords.y}`)) {
+        if (this.mapManifest.variants[this.mapMode]?.[this.layerDef.id]?.[coords.z]?.includes(tileKey(coords.x, coords.y))) {
             const ctx = tile.getContext('2d');
             if (ctx) {
                 const imgUrl = `${import.meta.env.BASE_URL}maps/layers/${this.mapMode}/${this.layerDef.id}/${coords.z}/${coords.x}_${coords.y}.webp`;

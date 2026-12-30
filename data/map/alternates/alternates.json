@@ -1,0 +1,314 @@
+{
+  "19_20": [
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "19_20/01_completed_save_limbo_gone.png"
+    }
+  ],
+  "20_20": [
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "20_20/01_completed_save_limbo_gone.png"
+    }
+  ],
+  "21_20": [
+    {
+      "label": "The puzzle solved, the door still closed",
+      "image": "21_20/01_puzzle_solved_door_closed.png"
+    },
+    {
+      "label": "The door opening",
+      "image": "21_20/02_door_opening.png"
+    },
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "21_20/03_completed_save_limbo_gone.png"
+    }
+  ],
+  "11_13": [
+    {
+      "label": "The moon over the room",
+      "image": "11_13/01_moon_over_room.png"
+    },
+    {
+      "label": "Cracking",
+      "image": "11_13/02_cracking.png"
+    },
+    {
+      "label": "Bursting",
+      "image": "11_13/03_bursting.png"
+    },
+    {
+      "label": "The pieces flying apart",
+      "image": "11_13/04_pieces_flying_apart.png"
+    },
+    {
+      "label": "The last pieces",
+      "image": "11_13/05_last_pieces.png"
+    }
+  ],
+  "19_22": [
+    {
+      "label": "The credits roll over this room",
+      "image": "19_22/01_credits_roll_over_room.png"
+    },
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "19_22/02_completed_save_limbo_gone.png"
+    }
+  ],
+  "20_22": [
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "20_22/01_completed_save_limbo_gone.png"
+    }
+  ],
+  "21_22": [
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "21_22/01_completed_save_limbo_gone.png"
+    }
+  ],
+  "22_22": [
+    {
+      "label": "The ghost appearing",
+      "image": "22_22/01_ghost_appearing.png"
+    },
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "22_22/02_completed_save_limbo_gone.png"
+    }
+  ],
+  "19_24": [
+    {
+      "label": "The credits roll after sitting down",
+      "image": "19_24/01_credits_roll_sitting_down.png"
+    }
+  ],
+  "20_24": [
+    {
+      "label": "The king forming",
+      "image": "20_24/01_king_forming.png"
+    },
+    {
+      "label": "The king appearing",
+      "image": "20_24/02_king_appearing.png"
+    },
+    {
+      "label": "The king walking in",
+      "image": "20_24/03_king_walking.png"
+    },
+    {
+      "label": "The king arriving",
+      "image": "20_24/04_king_arriving.png"
+    },
+    {
+      "label": "The door opening",
+      "image": "20_24/05_door_opening.png"
+    },
+    {
+      "label": "As in a completed save, before sitting down",
+      "image": "20_24/06_completed_save_before_sitting.png"
+    }
+  ],
+  "22_-1": [
+    {
+      "label": "The king forming",
+      "image": "22_-1/01_king_forming.png"
+    },
+    {
+      "label": "The king next to the chest",
+      "image": "22_-1/02_king_next_to_chest.png"
+    },
+    {
+      "label": "As in a completed save, the limbo is gone after this",
+      "image": "22_-1/03_completed_save_limbo_gone.png"
+    }
+  ],
+  "24_24": [
+    {
+      "label": "Normally only space, the room exists only after such a death",
+      "image": "24_24/01_normally_space_room_exists.png"
+    }
+  ],
+  "17_18": [
+    {
+      "label": "The slot after one constellation",
+      "image": "17_18/01_slot_one_constellation.png"
+    },
+    {
+      "label": "The slot after all four constellations",
+      "image": "17_18/02_slot_all_four_constellations.png"
+    },
+    {
+      "label": "The moon slotted",
+      "image": "17_18/03_moon_slotted.png"
+    },
+    {
+      "label": "The moon lighting up",
+      "image": "17_18/04_moon_lighting_up.png"
+    }
+  ],
+  "19_17": [
+    {
+      "label": "All three signs lit",
+      "image": "19_17/01_all_three_signs_lit.png"
+    },
+    {
+      "label": "The window opening",
+      "image": "19_17/02_window_opening.png"
+    },
+    {
+      "label": "The window almost open",
+      "image": "19_17/03_window_almost_open.png"
+    },
+    {
+      "label": "The dragons arriving",
+      "image": "19_17/04_dragons_arriving.png"
+    },
+    {
+      "label": "The dragons circling",
+      "image": "19_17/05_dragons_circling.png"
+    },
+    {
+      "label": "The king constellation, unsolved",
+      "image": "19_17/06_king_constellation_unsolved.png"
+    }
+  ],
+  "13_01": [
+    {
+      "label": "All trophies placed",
+      "image": "13_01/01_all_trophies_placed.png"
+    },
+    {
+      "label": "The orb cracked by three idols",
+      "image": "13_01/02_orb_cracked_three_idols.png"
+    },
+    {
+      "label": "The statue waking",
+      "image": "13_01/03_statue_waking.png"
+    },
+    {
+      "label": "The orb resisting while idols are still missing",
+      "image": "13_01/04_orb_resisting_while_idols.png"
+    },
+    {
+      "label": "The light bursting out",
+      "image": "13_01/05_light_bursting_out.png"
+    },
+    {
+      "label": "The flash",
+      "image": "13_01/06_flash.png"
+    }
+  ],
+  "22_20": [
+    {
+      "label": "The ancient handing over a moon fragment",
+      "image": "22_20/01_ancient_handing_over_moon.png"
+    },
+    {
+      "label": "Without a telescope, an empty view",
+      "image": "22_20/02_without_telescope_empty_view.png"
+    }
+  ],
+  "23_20": [
+    {
+      "label": "The ancient handing over a moon fragment",
+      "image": "23_20/01_ancient_handing_over_moon.png"
+    },
+    {
+      "label": "Without a telescope, an empty view",
+      "image": "23_20/02_without_telescope_empty_view.png"
+    }
+  ],
+  "24_20": [
+    {
+      "label": "Covered while the door is closed",
+      "image": "24_20/01_covered_while_door_closed.png"
+    },
+    {
+      "label": "The ancient handing over a moon fragment",
+      "image": "24_20/02_ancient_handing_over_moon.png"
+    },
+    {
+      "label": "Without a telescope, an empty view",
+      "image": "24_20/03_without_telescope_empty_view.png"
+    }
+  ],
+  "25_20": [
+    {
+      "label": "The ancient handing over a moon fragment",
+      "image": "25_20/01_ancient_handing_over_moon.png"
+    },
+    {
+      "label": "Without a telescope, an empty view",
+      "image": "25_20/02_without_telescope_empty_view.png"
+    }
+  ],
+  "00_04": [
+    {
+      "label": "The orb glowing in its slot",
+      "image": "00_04/01_orb_glowing_slot.png"
+    },
+    {
+      "label": "The big orb cracking after the first idol",
+      "image": "00_04/02_big_orb_cracking_first.png"
+    },
+    {
+      "label": "After the second idol",
+      "image": "00_04/03_second_idol.png"
+    },
+    {
+      "label": "After the third idol",
+      "image": "00_04/04_third_idol.png"
+    },
+    {
+      "label": "Fully cracked",
+      "image": "00_04/05_fully_cracked.png"
+    }
+  ],
+  "03_19": [
+    {
+      "label": "The orb glowing in its slot",
+      "image": "03_19/01_orb_glowing_slot.png"
+    },
+    {
+      "label": "The big orb cracking after the first idol",
+      "image": "03_19/02_big_orb_cracking_first.png"
+    },
+    {
+      "label": "After the second idol",
+      "image": "03_19/03_second_idol.png"
+    },
+    {
+      "label": "After the third idol",
+      "image": "03_19/04_third_idol.png"
+    },
+    {
+      "label": "Fully cracked",
+      "image": "03_19/05_fully_cracked.png"
+    }
+  ],
+  "29_12": [
+    {
+      "label": "The orb glowing in its slot",
+      "image": "29_12/01_orb_glowing_slot.png"
+    },
+    {
+      "label": "The big orb cracking after the first idol",
+      "image": "29_12/02_big_orb_cracking_first.png"
+    },
+    {
+      "label": "After the second idol",
+      "image": "29_12/03_second_idol.png"
+    },
+    {
+      "label": "After the third idol",
+      "image": "29_12/04_third_idol.png"
+    },
+    {
+      "label": "Fully cracked",
+      "image": "29_12/05_fully_cracked.png"
+    }
+  ]
+}

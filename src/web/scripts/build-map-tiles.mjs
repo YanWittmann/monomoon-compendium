@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import {readInputFiles, runLimited} from './map-common.mjs';
+import {parseRoomName, readInputFiles, runLimited} from './map-common.mjs';
 
 /**
  * @typedef {Object} TileConfig
@@ -14,9 +14,17 @@ import {readInputFiles, runLimited} from './map-common.mjs';
  * @property {number} bounds.minY
  * @property {number} bounds.maxY
  * @property {Object.<string, Object.<string, Object.<string, string[]>>>} variants
+ * @property {Object.<string, MapAlternate[]>} alternates keyed by tile coordinates "x,y", like variants
  */
 
-const inputBaseDir = "../../data/map/layers";
+/**
+ * @typedef {Object} MapAlternate
+ * @property {string} label
+ * @property {string} image
+ */
+
+const inputBaseDir = "../../data/map";
+const layerBaseDir = path.join(inputBaseDir, "layers");
 const outputBaseDir = "public/maps/layers";
 
 fs.rmSync(outputBaseDir, {recursive: true, force: true});
@@ -25,7 +33,7 @@ fs.mkdirSync(outputBaseDir, {recursive: true});
 const {
     inputFiles,
     /** @type {TileConfig} */ mapManifest
-} = readInputFiles(inputBaseDir);
+} = readInputFiles(layerBaseDir);
 
 const jobs = Object.entries(inputFiles).flatMap(([mapMode, layerData]) =>
     Object.entries(layerData).map(([layer, files]) => [mapMode, layer, files]));
@@ -33,11 +41,33 @@ const jobs = Object.entries(inputFiles).flatMap(([mapMode, layerData]) =>
 await runLimited(jobs, 12, ([mapMode, layer, files]) =>
     buildLayer(mapMode, layer, files, path.join(outputBaseDir, mapMode, layer)));
 
+await buildAlternates();
+
 fs.writeFileSync(path.join(outputBaseDir, 'manifest.json'), JSON.stringify(mapManifest));
 
-await sharp(path.join(inputBaseDir, 'solved/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
+await sharp(path.join(layerBaseDir, 'solved/base', '-1_06.png')).webp({lossless: true}).toFile(path.join(outputBaseDir, 'bg.webp'));
 
 // SECTION: core logic and utilities
+
+async function buildAlternates() {
+    const alternatesDir = path.join(inputBaseDir, "alternates");
+    const alternatesByRoomName = JSON.parse(fs.readFileSync(path.join(alternatesDir, "alternates.json")));
+    mapManifest.alternates = {};
+
+    for (let [roomName, alternates] of Object.entries(alternatesByRoomName)) {
+        const room = parseRoomName(roomName);
+        if (!room) throw Error("Invalid room name in alternates.json: " + roomName);
+        mapManifest.alternates[room.x + "," + room.y] = alternates;
+
+        for (let alternate of alternates) {
+            const outImage = alternate.image.replace(/\.[^./]+$/, ".webp");
+            const outFile = path.join(outputBaseDir, "alternates", outImage);
+            fs.mkdirSync(path.dirname(outFile), {recursive: true});
+            await sharp(path.join(alternatesDir, alternate.image)).webp({lossless: true}).toFile(outFile);
+            alternate.image = outImage;
+        }
+    }
+}
 
 async function buildLayer(mapMode, layer, files, outputDir) {
     const zoomLevelTilesToImages = {};

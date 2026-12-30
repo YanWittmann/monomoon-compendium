@@ -11,6 +11,12 @@ export class InputFile {
     }
 }
 
+export function parseRoomName(name) {
+    const match = /^(-?\d+)_(-?\d+)$/.exec(name);
+    if (!match) return null;
+    return {x: Number(match[1]), y: -Number(match[2])};
+}
+
 export function readInputFiles(inputBaseDir) {
     const mapModes = fs.readdirSync(inputBaseDir);
 
@@ -32,10 +38,10 @@ export function readInputFiles(inputBaseDir) {
             inputFiles[mapMode][layer] ??= [];
 
             for (let imageFile of fs.readdirSync(layerInputDir)) {
-                if (!/^-?\d+_-?\d+\.png$/.test(imageFile)) continue;
-                const basename = imageFile.replace(path.extname(imageFile), "");
-                let [x, y] = basename.split("_", 2).map(Number);
-                y = -y;
+                if (path.extname(imageFile) !== ".png") continue;
+                const room = parseRoomName(path.basename(imageFile, ".png"));
+                if (!room) continue;
+                const {x, y} = room;
 
                 if (x < minX) minX = x;
                 if (x > maxX) maxX = x;
