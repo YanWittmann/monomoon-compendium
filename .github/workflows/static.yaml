@@ -41,8 +41,8 @@ jobs:
       - name: Build map tiles, stitched maps and site
         run: npm run build:full
 
-      - name: Add 404 manually
-        run: cp dist/index.html dist/404.html
+      - name: Add 404 page, marked noindex so it is not indexed as a copy of the home page
+        run: sed 's|<head>|<head><meta name="robots" content="noindex">|' dist/index.html > dist/404.html
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -1,4 +1,4 @@
-<a href="https://yanwittmann.github.io/monomoon-compendium"><img alt="banner.webp" src="doc/banner.webp"/></a>
+<a href="https://yanwittmann.github.io/monomoon-compendium"><img alt="MONOMOON Compendium banner" src="src/web/public/banner.png"/></a>
 
 > Live on [https://yanwittmann.github.io/monomoon-compendium](https://yanwittmann.github.io/monomoon-compendium)
 
