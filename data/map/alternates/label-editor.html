@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Alternates label editor</title>
+    <style>
+        body {
+            background: #222;
+            color: #ddd;
+            font: 14px sans-serif;
+            margin: 0;
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            background: #111;
+            padding: 8px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            z-index: 1;
+        }
+
+        section {
+            border-top: 1px solid #444;
+            padding: 8px;
+        }
+
+        h2 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            color: #fc8;
+        }
+
+        figure {
+            display: inline-block;
+            margin: 4px;
+            vertical-align: top;
+        }
+
+        img {
+            width: 320px;
+            image-rendering: pixelated;
+            display: block;
+        }
+
+        input[type=text] {
+            width: 312px;
+            margin-top: 4px;
+            background: #333;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 3px;
+        }
+
+        input.changed {
+            border-color: #fc8;
+        }
+    </style>
+</head>
+<body>
+<nav>
+    <label>Load alternates.json <input type="file" id="load" accept=".json"></label>
+    <button id="export" disabled>Export alternates.json</button>
+    <span id="status">Load the alternates.json next to this page.</span>
+</nav>
+<main id="rooms"></main>
+<script>
+    let alternatesByRoomName = null;
+    let changedCount = 0;
+
+    const status = document.getElementById("status");
+    const exportButton = document.getElementById("export");
+
+    document.getElementById("load").addEventListener("change", async event => {
+        const file = event.target.files[0];
+        if (!file) return;
+        alternatesByRoomName = JSON.parse(await file.text());
+        changedCount = 0;
+        render();
+        exportButton.disabled = false;
+        status.textContent = "Loaded " + Object.keys(alternatesByRoomName).length + " rooms.";
+    });
+
+    exportButton.addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(alternatesByRoomName, null, 2) + "\n"], {type: "application/json"});
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = "alternates.json";
+        link.click();
+        URL.revokeObjectURL(link.href);
+        status.textContent = "Exported, replace the alternates.json next to this page with the downloaded one.";
+    });
+
+    // SECTION: core logic and utilities
+
+    function render() {
+        const rooms = document.getElementById("rooms");
+        rooms.replaceChildren();
+
+        for (let [roomName, alternates] of Object.entries(alternatesByRoomName)) {
+            const section = document.createElement("section");
+            const heading = document.createElement("h2");
+            heading.textContent = roomName;
+            section.append(heading);
+
+            for (let alternate of alternates) {
+                section.append(createAlternateFigure(alternate));
+            }
+            rooms.append(section);
+        }
+    }
+
+    function createAlternateFigure(alternate) {
+        const figure = document.createElement("figure");
+        const image = document.createElement("img");
+        image.src = alternate.image;
+        image.title = alternate.image;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = alternate.label;
+        const originalLabel = alternate.label;
+        input.addEventListener("input", () => {
+            const wasChanged = alternate.label !== originalLabel;
+            alternate.label = input.value;
+            const isChanged = alternate.label !== originalLabel;
+            input.classList.toggle("changed", isChanged);
+            changedCount += isChanged - wasChanged;
+            status.textContent = changedCount + " labels changed, not exported yet.";
+        });
+
+        figure.append(image, input);
+        return figure;
+    }
+</script>
+</body>
+</html>
