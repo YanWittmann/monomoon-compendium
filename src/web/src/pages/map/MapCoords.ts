@@ -4,6 +4,11 @@ import type { MapManifest } from "./MapContent.tsx";
 // the map works in tile coordinates: one tile per room at max zoom, with y pointing down like Leaflet.
 // game coordinates (y pointing up) only appear in room labels, and the build converts room names to tile coordinates.
 
+export interface TileCoords {
+    x: number;
+    y: number;
+}
+
 export function tileKey(x: number, y: number): string {
     return `${x},${y}`;
 }
@@ -12,7 +17,7 @@ export function tileToLatLng(map: L.Map, manifest: MapManifest, x: number, y: nu
     return map.unproject([x * manifest.tileWidth, y * manifest.tileHeight], manifest.maxNativeZoom);
 }
 
-export function latLngToTile(map: L.Map, manifest: MapManifest, latLng: L.LatLng): { x: number; y: number } {
+export function latLngToTile(map: L.Map, manifest: MapManifest, latLng: L.LatLng): TileCoords {
     const point = map.project(latLng, manifest.maxNativeZoom);
     return { x: Math.floor(point.x / manifest.tileWidth), y: Math.floor(point.y / manifest.tileHeight) };
 }

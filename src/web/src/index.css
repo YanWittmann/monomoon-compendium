@@ -191,6 +191,15 @@ div.leaflet-container {
     font-size: 18px;
 }
 
+.retro-input.game-numbers {
+    font-family: "Moon Numbers", "Jersey 10", monospace;
+    font-size: 0.75em;
+}
+
 .leaflet-container:not(.show-grid) :is(.room-grid, .room-label) {
+    display: none;
+}
+
+.leaflet-container:not(.show-alternates) .room-alternates {
     display: none;
 }

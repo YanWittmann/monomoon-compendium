@@ -130,6 +130,7 @@ export default function MapContent() {
             }).addTo(map);
 
             const roomLabels = L.layerGroup();
+            const alternateOutlines: L.LatLng[][] = [];
             for (let x = minX; x <= maxX; x++) {
                 for (let y = minY; y <= maxY; y++) {
                     L.marker(toLatLng(x, y), {
@@ -137,8 +138,21 @@ export default function MapContent() {
                         interactive: false,
                         pane: 'overlay',
                     }).addTo(roomLabels);
+
+                    if (mapManifest.alternates[tileKey(x, y)]) {
+                        alternateOutlines.push([toLatLng(x, y), toLatLng(x + 1, y), toLatLng(x + 1, y + 1), toLatLng(x, y + 1), toLatLng(x, y)]);
+                    }
                 }
             }
+
+            L.polyline(alternateOutlines, {
+                color: '#ffd54a',
+                weight: 2,
+                dashArray: '6 4',
+                interactive: false,
+                pane: 'overlay',
+                className: 'room-alternates',
+            }).addTo(map);
 
             const updateLabels = () => {
                 if (map.getZoom() >= ROOM_DETAIL_ZOOM) roomLabels.addTo(map);
@@ -175,6 +189,13 @@ export default function MapContent() {
             });
         });
 
+        map.on('mousemove', e => {
+            const room = latLngToTile(map, mapManifest, e.latlng);
+            const insideMap = room.x >= minX && room.x <= maxX && room.y >= minY && room.y <= maxY;
+            mapContext.setHoveredRoom(insideMap ? room : null);
+        });
+        map.on('mouseout', () => mapContext.setHoveredRoom(null));
+
         return () => {
             map.remove();
             containerRef.current = null;
@@ -185,6 +206,7 @@ export default function MapContent() {
         const container = mapRef.current?.getContainer();
         if (!mapManifest || !container) return;
         container.classList.toggle('show-grid', mapContext.toggles.includes('GRID'));
+        container.classList.toggle('show-alternates', mapContext.toggles.includes('ALTERNATES'));
         container.classList.toggle('game-numbers', mapContext.toggles.includes('GAME_FONT'));
     }, [mapManifest, mapContext.toggles]);
 

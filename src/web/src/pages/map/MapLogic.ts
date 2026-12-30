@@ -41,7 +41,8 @@ export type MapLayerToggleKey =
     | "CREATURES"
     | "DARKNESS"
     | "GRID"
-    | "GAME_FONT";
+    | "GAME_FONT"
+    | "ALTERNATES";
 
 export const MAP_TOGGLES: { [K in MapLayerToggleKey]: MapLayerToggle; } = {
     MODE_SOLVED: { name: "Solved" },
@@ -53,6 +54,7 @@ export const MAP_TOGGLES: { [K in MapLayerToggleKey]: MapLayerToggle; } = {
     DARKNESS: { name: "Hidden Passages" },
     GRID: { name: "Room Grid" },
     GAME_FONT: { name: "Game Font" },
+    ALTERNATES: { name: "Alternates" },
 };
 
 export function determineActiveLayers(toggles: MapLayerToggleKey[]): MapLayerKey[] {

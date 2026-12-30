@@ -5,11 +5,12 @@ import { useMapContext } from "./useMapContext.ts";
 import { MAP_TOGGLES, type MapLayerToggleKey } from "./MapLogic.ts";
 import HomeButton from "../../components/HomeButton.tsx";
 import { onPress } from "../../components/onPress.ts";
+import { formatRoomLabel } from "./MapCoords.ts";
 
 const TOGGLE_GROUPS: [string, MapLayerToggleKey[]][] = [
     ["Layers", ["BLOCKS", "STONES", "CREATURES", "DARKNESS"]],
     ["Secret Colours", ["BLUE", "CRIMSON"]],
-    ["Display", ["GRID", "GAME_FONT"]],
+    ["Display", ["GRID", "GAME_FONT", "ALTERNATES"]],
 ];
 
 const stitchedUrl = (name: string) => `${import.meta.env.BASE_URL}maps/stitched/${name}.png`;
@@ -22,11 +23,13 @@ function Group({ name, children }: { name: string; children: ReactNode }) {
 }
 
 function MapToolbar() {
-    const { toggles, toggleToggle } = useMapContext();
+    const { toggles, toggleToggle, hoveredRoom } = useMapContext();
 
     return <div className="retro-bar border-b-[3px]">
         <HomeButton/>
-        <button {...onPress(() => toggleToggle("MODE_SOLVED"))} className="retro-btn ml-auto w-[12ch]">
+        <input readOnly value={hoveredRoom ? formatRoomLabel(hoveredRoom.x, hoveredRoom.y) : ""} aria-label="Hovered room"
+               className={`retro-input ml-auto h-10 ${toggles.includes("GAME_FONT") ? "game-numbers" : ""}`}/>
+        <button {...onPress(() => toggleToggle("MODE_SOLVED"))} className="retro-btn w-[12ch]">
             {toggles.includes("MODE_SOLVED") ? "Solved" : "Unsolved"}
         </button>
 
