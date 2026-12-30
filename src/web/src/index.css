@@ -151,8 +151,24 @@ a, button:enabled, .leaflet-interactive, .cursor-pointer {
     cursor: none !important;
 }
 
-.leaflet-container.pixelated .leaflet-tile {
+.leaflet-container.pixelated :is(.leaflet-tile, .leaflet-image-layer) {
     image-rendering: pixelated;
+}
+
+.room-alternate {
+}
+
+.leaflet-tooltip.alternate-label {
+    background: #060606;
+    color: white;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    font: 20px "Jersey 10", monospace;
+}
+
+.leaflet-tooltip-bottom.alternate-label::before {
+    border-bottom-color: #060606;
 }
 
 div.leaflet-container {

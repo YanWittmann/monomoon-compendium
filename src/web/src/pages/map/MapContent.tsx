@@ -25,6 +25,17 @@ export interface MapAlternate {
     image: string;
 }
 
+interface ShownAlternate {
+    x: number;
+    y: number;
+    index: number;
+}
+
+// zoom level from which single rooms are large enough to read labels and click
+const ROOM_DETAIL_ZOOM = 3;
+
+const alternateUrl = (alternate: MapAlternate) => `${import.meta.env.BASE_URL}maps/layers/alternates/${alternate.image}`;
+
 function constructDefaultGeneralLayerOptions(mapManifest: MapManifest) {
     const generalLayerOptions: GridLayerOptions = {
         tileSize: new Point(mapManifest.tileWidth, mapManifest.tileHeight),
@@ -39,6 +50,7 @@ export default function MapContent() {
     const [mapManifest, setMapManifest] = useState<MapManifest | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const mapRef = useRef<L.Map | null>(null);
+    const [shownAlternates, setShownAlternates] = useState<Record<string, ShownAlternate>>({});
 
     const { activeLayers, mapMode } = useMemo(() => {
         return {
@@ -71,6 +83,7 @@ export default function MapContent() {
             zoomDelta: 0.5,
             wheelPxPerZoomLevel: 120,
             zoomControl: false,
+            doubleClickZoom: false,
         });
         mapRef.current = map;
 
@@ -79,6 +92,9 @@ export default function MapContent() {
 
         map.createPane('grid');
         map.getPane('grid')!.style.zIndex = '200';
+
+        map.createPane('alternates');
+        map.getPane('alternates')!.style.zIndex = '300';
 
         map.createPane('overlay');
         map.getPane('overlay')!.style.zIndex = '630';
@@ -125,7 +141,7 @@ export default function MapContent() {
             }
 
             const updateLabels = () => {
-                if (map.getZoom() >= 3) roomLabels.addTo(map);
+                if (map.getZoom() >= ROOM_DETAIL_ZOOM) roomLabels.addTo(map);
                 else roomLabels.remove();
             };
             map.on('zoomend', updateLabels);
@@ -141,15 +157,22 @@ export default function MapContent() {
         map.on('zoomend', updatePixelated);
         updatePixelated();
 
+        // click through alternates
         map.on('click', e => {
+            if (map.getZoom() < ROOM_DETAIL_ZOOM) return;
+
             const { x, y } = latLngToTile(map, mapManifest, e.latlng);
-            console.log(x, y);
-            const alternates = mapManifest.alternates[tileKey(x, y)];
-            if (alternates) {
-                for (let alternate of alternates) {
-                    console.log(alternate.label, `${import.meta.env.BASE_URL}maps/layers/alternates/${alternate.image}`);
-                }
-            }
+            const key = tileKey(x, y);
+            const alternateCount = mapManifest.alternates[key]?.length ?? 0;
+            if (alternateCount === 0) return;
+
+            setShownAlternates(shown => {
+                const next = { ...shown };
+                const index = (shown[key]?.index ?? -1) + 1;
+                if (index < alternateCount) next[key] = { x, y, index };
+                else delete next[key];
+                return next;
+            });
         });
 
         return () => {
@@ -164,6 +187,27 @@ export default function MapContent() {
         container.classList.toggle('show-grid', mapContext.toggles.includes('GRID'));
         container.classList.toggle('game-numbers', mapContext.toggles.includes('GAME_FONT'));
     }, [mapManifest, mapContext.toggles]);
+
+    useEffect(() => {
+        const map = mapRef.current;
+        if (!mapManifest || !map) return;
+
+        const shownLayers = Object.values(shownAlternates).map(({ x, y, index }) => {
+            const alternate = mapManifest.alternates[tileKey(x, y)][index];
+            const bounds = L.latLngBounds(tileToLatLng(map, mapManifest, x, y), tileToLatLng(map, mapManifest, x + 1, y + 1));
+
+            return L.imageOverlay(alternateUrl(alternate), bounds, {
+                pane: 'alternates',
+                className: 'room-alternate',
+                interactive: true
+            })
+                .bindTooltip(alternate.label, { direction: 'top', className: 'alternate-label' })
+                .on('tooltipopen', e => e.tooltip.setLatLng(tileToLatLng(map, mapManifest, x + 0.5, y)))
+                .addTo(map);
+        });
+
+        return () => shownLayers.forEach(layer => layer.remove());
+    }, [mapManifest, shownAlternates]);
 
     useEffect(() => {
         if (!mapManifest || !mapRef.current) return;
