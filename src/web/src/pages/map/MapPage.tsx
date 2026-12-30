@@ -1,11 +1,11 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import MapContent from "./MapContent.tsx";
 import { MapContextProvider } from "./MapContext.tsx";
 import { useMapContext } from "./useMapContext.ts";
 import { MAP_TOGGLES, type MapLayerToggleKey } from "./MapLogic.ts";
 import HomeButton from "../../components/HomeButton.tsx";
 import { onPress } from "../../components/onPress.ts";
-import { formatRoomLabel } from "./MapCoords.ts";
+import { formatRoomLabel, parseRoomLabel } from "./MapCoords.ts";
 
 const TOGGLE_GROUPS: [string, MapLayerToggleKey[]][] = [
     ["Layers", ["BLOCKS", "STONES", "CREATURES", "DARKNESS"]],
@@ -23,12 +23,25 @@ function Group({ name, children }: { name: string; children: ReactNode }) {
 }
 
 function MapToolbar() {
-    const { toggles, toggleToggle, hoveredRoom } = useMapContext();
+    const { toggles, toggleToggle, currentRoom, goToRoom } = useMapContext();
+    const [roomDraft, setRoomDraft] = useState<string | null>(null);
 
     return <div className="retro-bar border-b-[3px]">
         <HomeButton/>
-        <input readOnly value={hoveredRoom ? formatRoomLabel(hoveredRoom.x, hoveredRoom.y) : ""} aria-label="Hovered room"
-               className={`retro-input ml-auto h-10 ${toggles.includes("GAME_FONT") ? "game-numbers" : ""}`}/>
+        <input value={roomDraft ?? (currentRoom ? formatRoomLabel(currentRoom.x, currentRoom.y) : "")} aria-label="Room"
+               className={`retro-input ml-auto h-10 ${toggles.includes("GAME_FONT") ? "game-numbers" : ""}`}
+               onFocus={e => e.currentTarget.select()}
+               onMouseUp={e => roomDraft === null && e.preventDefault()}
+               onChange={e => setRoomDraft(e.target.value)}
+               onKeyDown={e => {
+                   if (e.key === "Enter") e.currentTarget.blur();
+                   if (e.key === "Escape") setRoomDraft(null);
+               }}
+               onBlur={() => {
+                   const room = roomDraft === null ? null : parseRoomLabel(roomDraft);
+                   if (room) goToRoom(room);
+                   setRoomDraft(null);
+               }}/>
         <button {...onPress(() => toggleToggle("MODE_SOLVED"))} className="retro-btn w-[12ch]">
             {toggles.includes("MODE_SOLVED") ? "Solved" : "Unsolved"}
         </button>

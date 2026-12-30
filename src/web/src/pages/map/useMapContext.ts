@@ -6,8 +6,12 @@ import { type TileCoords } from "./MapCoords.ts";
 export interface MapContextType {
     toggles: MapLayerToggleKey[];
     toggleToggle: (layer: MapLayerToggleKey) => void;
-    hoveredRoom: TileCoords | null;
-    setHoveredRoom: (room: TileCoords | null) => void;
+    // the room last hovered or navigated to
+    currentRoom: TileCoords | null;
+    setCurrentRoom: (room: TileCoords) => void;
+    // replaced only when the user enters a new room
+    targetRoom: TileCoords | null;
+    goToRoom: (room: TileCoords) => void;
 }
 
 export const MapContext = createContext<MapContextType | null>(null);

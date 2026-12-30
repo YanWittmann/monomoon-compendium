@@ -22,6 +22,18 @@ export function latLngToTile(map: L.Map, manifest: MapManifest, latLng: L.LatLng
     return { x: Math.floor(point.x / manifest.tileWidth), y: Math.floor(point.y / manifest.tileHeight) };
 }
 
+export function isRoomOnMap(manifest: MapManifest, room: TileCoords): boolean {
+    const { minX, maxX, minY, maxY } = manifest.bounds;
+    return room.x >= minX && room.x <= maxX && room.y >= minY && room.y <= maxY;
+}
+
+// "21 20", "21_20", "21,20", "-1 6"
+export function parseRoomLabel(text: string): TileCoords | null {
+    const match = /^\s*(-?\d+)[\s_,]+(-?\d+)\s*$/.exec(text);
+    if (!match) return null;
+    return { x: Number(match[1]), y: -Number(match[2]) };
+}
+
 export function formatRoomLabel(x: number, y: number): string {
     const pad = (n: number) => (n < 0 ? "-" : "") + String(Math.abs(n)).padStart(2, "0");
     return `${pad(x)} ${pad(-y)}`;

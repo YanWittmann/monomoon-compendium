@@ -9,7 +9,7 @@ import {
 } from "./MapLogic.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import L, { type DoneCallback, type GridLayerOptions, Point } from "leaflet";
-import { formatRoomLabel, latLngToTile, tileKey, tileToLatLng } from "./MapCoords.ts";
+import { formatRoomLabel, isRoomOnMap, latLngToTile, tileKey, tileToLatLng } from "./MapCoords.ts";
 
 export interface MapManifest {
     tileWidth: number;
@@ -191,10 +191,8 @@ export default function MapContent() {
 
         map.on('mousemove', e => {
             const room = latLngToTile(map, mapManifest, e.latlng);
-            const insideMap = room.x >= minX && room.x <= maxX && room.y >= minY && room.y <= maxY;
-            mapContext.setHoveredRoom(insideMap ? room : null);
+            if (isRoomOnMap(mapManifest, room)) mapContext.setCurrentRoom(room);
         });
-        map.on('mouseout', () => mapContext.setHoveredRoom(null));
 
         return () => {
             map.remove();
@@ -209,6 +207,16 @@ export default function MapContent() {
         container.classList.toggle('show-alternates', mapContext.toggles.includes('ALTERNATES'));
         container.classList.toggle('game-numbers', mapContext.toggles.includes('GAME_FONT'));
     }, [mapManifest, mapContext.toggles]);
+
+    useEffect(() => {
+        const map = mapRef.current;
+        const room = mapContext.targetRoom;
+        if (!mapManifest || !map || !room || !isRoomOnMap(mapManifest, room)) return;
+
+        const { x, y } = room;
+        map.flyTo(tileToLatLng(map, mapManifest, x + 0.5, y + 0.5), Math.max(map.getZoom(), ROOM_DETAIL_ZOOM + 1));
+        mapContext.setCurrentRoom(room);
+    }, [mapManifest, mapContext.targetRoom]);
 
     useEffect(() => {
         const map = mapRef.current;
