@@ -13,7 +13,32 @@ const TOGGLE_GROUPS: [string, MapLayerToggleKey[]][] = [
     ["Display", ["GRID", "GAME_FONT", "ALTERNATES"]],
 ];
 
-const stitchedUrl = (name: string) => `${import.meta.env.BASE_URL}maps/stitched/${name}.png`;
+// 9x9 pixel icons, shown in place of button text on narrow screens
+const GEAR_ICON = "M0 0h1v1H0zM4 0h1v1H4zM8 0h1v1H8z"
+    + "M1 1h1v1H1zM3 1h3v1H3zM7 1h1v1H7z"
+    + "M2 2h1v1H2zM6 2h1v1H6z"
+    + "M1 3h1v1H1zM3 3h3v1H3zM7 3h1v1H7z"
+    + "M0 4h2v1H0zM3 4h1v1H3zM5 4h1v1H5zM7 4h2v1H7z"
+    + "M1 5h1v1H1zM3 5h3v1H3zM7 5h1v1H7z"
+    + "M2 6h1v1H2zM6 6h1v1H6z"
+    + "M1 7h1v1H1zM3 7h3v1H3zM7 7h1v1H7z"
+    + "M0 8h1v1H0zM4 8h1v1H4zM8 8h1v1H8z";
+const CHECK_ICON = "M8 1h1v1H8zM7 2h2v1H7zM6 3h2v1H6zM0 4h1v1H0zM5 4h2v1H5zM0 5h2v1H0zM4 5h2v1H4zM1 6h4v1H1zM2 7h2v1H2z";
+const CROSS_ICON = "M0 1h2v1H0zM7 1h2v1H7z"
+    + "M1 2h2v1H1zM6 2h2v1H6z"
+    + "M2 3h2v1H2zM5 3h2v1H5z"
+    + "M3 4h3v1H3z"
+    + "M2 5h2v1H2zM5 5h2v1H5z"
+    + "M1 6h2v1H1zM6 6h2v1H6z"
+    + "M0 7h2v1H0zM7 7h2v1H7z";
+
+function PixelIcon({ path, className }: { path: string; className?: string }) {
+    return <svg viewBox="0 0 9 9" className={`size-5 ${className ?? ""}`} shapeRendering="crispEdges" fill="currentColor">
+        <path d={path}/>
+    </svg>;
+}
+
+const stitchedUrl =(name: string) => `${import.meta.env.BASE_URL}maps/stitched/${name}.png`;
 
 function Group({ name, children }: { name: string; children: ReactNode }) {
     return <section>
@@ -25,6 +50,8 @@ function Group({ name, children }: { name: string; children: ReactNode }) {
 function MapToolbar() {
     const { toggles, toggleToggle, currentRoom, goToRoom } = useMapContext();
     const [roomDraft, setRoomDraft] = useState<string | null>(null);
+    const solved = toggles.includes("MODE_SOLVED");
+    const solvedLabel = solved ? "Solved" : "Unsolved";
 
     return <div className="retro-bar border-b-[3px]">
         <HomeButton/>
@@ -42,11 +69,15 @@ function MapToolbar() {
                    if (room) goToRoom(room);
                    setRoomDraft(null);
                }}/>
-        <button {...onPress(() => toggleToggle("MODE_SOLVED"))} className="retro-btn w-[12ch]">
-            {toggles.includes("MODE_SOLVED") ? "Solved" : "Unsolved"}
+        <button {...onPress(() => toggleToggle("MODE_SOLVED"))} aria-label={solvedLabel} className="retro-btn min-[30rem]:w-[12ch]">
+            <span className="max-[30rem]:hidden">{solvedLabel}</span>
+            <PixelIcon path={solved ? CHECK_ICON : CROSS_ICON} className="min-[30rem]:hidden"/>
         </button>
 
-        <button popoverTarget="map-options" className="retro-btn">Options</button>
+        <button popoverTarget="map-options" aria-label="Options" className="retro-btn">
+            <span className="max-sm:hidden">Options</span>
+            <PixelIcon path={GEAR_ICON} className="sm:hidden"/>
+        </button>
         <div id="map-options" popover="" className="retro-panel">
             {TOGGLE_GROUPS.map(([name, keys]) =>
                 <Group key={name} name={name}>
